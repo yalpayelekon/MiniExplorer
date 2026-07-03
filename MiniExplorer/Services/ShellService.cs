@@ -121,17 +121,18 @@ public sealed class ShellService
             throw new InvalidOperationException(LocalizationService.Get("Error_FolderNotFound"));
         }
 
+        var sanitizedPath = SanitizeProcessArgument(directoryPath);
         var escapedPath = directoryPath.Replace("'", "''");
         var candidates = new (string FileName, string Arguments, string? WorkingDirectory)[]
         {
-            ("wt.exe", $"-d \"{directoryPath}\"", null),
+            ("wt.exe", $"-d \"{sanitizedPath}\"", null),
             (Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                @"Microsoft\WindowsApps\wt.exe"), $"-d \"{directoryPath}\"", null),
+                @"Microsoft\WindowsApps\wt.exe"), $"-d \"{sanitizedPath}\"", null),
             (Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
-                @"Windows Terminal\wt.exe"), $"-d \"{directoryPath}\"", null),
+                @"Windows Terminal\wt.exe"), $"-d \"{sanitizedPath}\"", null),
             ("pwsh.exe", $"-NoExit -Command Set-Location -LiteralPath '{escapedPath}'", null),
             ("powershell.exe", $"-NoExit -Command Set-Location -LiteralPath '{escapedPath}'", null),
-            ("cmd.exe", $"/k cd /d \"{directoryPath}\"", directoryPath)
+            ("cmd.exe", $"/k cd /d \"{sanitizedPath}\"", directoryPath)
         };
 
         foreach (var (fileName, arguments, workingDirectory) in candidates)
@@ -178,7 +179,7 @@ public sealed class ShellService
             Process.Start(new ProcessStartInfo
             {
                 FileName = "explorer.exe",
-                Arguments = $"/select,\"{path}\"",
+                Arguments = $"/select,\"{SanitizeProcessArgument(path)}\"",
                 UseShellExecute = true
             });
             return;
@@ -189,6 +190,7 @@ public sealed class ShellService
 
     public void OpenWithCode(string path)
     {
+        var sanitizedPath = SanitizeProcessArgument(path);
         foreach (var candidate in CodeCandidatePaths)
         {
             try
@@ -198,7 +200,7 @@ public sealed class ShellService
                     Process.Start(new ProcessStartInfo
                     {
                         FileName = candidate,
-                        Arguments = $"\"{path}\"",
+                        Arguments = $"\"{sanitizedPath}\"",
                         UseShellExecute = true
                     });
                     return;
@@ -209,7 +211,7 @@ public sealed class ShellService
                     Process.Start(new ProcessStartInfo
                     {
                         FileName = candidate,
-                        Arguments = $"\"{path}\"",
+                        Arguments = $"\"{sanitizedPath}\"",
                         UseShellExecute = true
                     });
                     return;
@@ -226,6 +228,7 @@ public sealed class ShellService
 
     public void OpenWithNotepadPlusPlus(string path)
     {
+        var sanitizedPath = SanitizeProcessArgument(path);
         foreach (var candidate in NotepadPlusPlusCandidatePaths)
         {
             try
@@ -235,7 +238,7 @@ public sealed class ShellService
                     Process.Start(new ProcessStartInfo
                     {
                         FileName = candidate,
-                        Arguments = $"\"{path}\"",
+                        Arguments = $"\"{sanitizedPath}\"",
                         UseShellExecute = true
                     });
                     return;
@@ -246,7 +249,7 @@ public sealed class ShellService
                     Process.Start(new ProcessStartInfo
                     {
                         FileName = candidate,
-                        Arguments = $"\"{path}\"",
+                        Arguments = $"\"{sanitizedPath}\"",
                         UseShellExecute = true
                     });
                     return;
@@ -263,6 +266,16 @@ public sealed class ShellService
 
     public void RunAsAdmin(string path)
     {
+        if (!File.Exists(path))
+        {
+            throw new InvalidOperationException(LocalizationService.Get("Error_LocationNotFound"));
+        }
+
+        if (!CanRunAsAdmin(path))
+        {
+            throw new InvalidOperationException(LocalizationService.Get("Error_LocationNotFound"));
+        }
+
         Process.Start(new ProcessStartInfo
         {
             FileName = path,
@@ -285,7 +298,7 @@ public sealed class ShellService
         Process.Start(new ProcessStartInfo
         {
             FileName = executablePath,
-            Arguments = $"\"{filePath}\"",
+            Arguments = $"\"{SanitizeProcessArgument(filePath)}\"",
             UseShellExecute = true
         });
     }
@@ -295,7 +308,7 @@ public sealed class ShellService
         Process.Start(new ProcessStartInfo
         {
             FileName = "rundll32.exe",
-            Arguments = $"shell32.dll,OpenAs_RunDLL \"{filePath}\"",
+            Arguments = $"shell32.dll,OpenAs_RunDLL \"{SanitizeProcessArgument(filePath)}\"",
             UseShellExecute = true
         });
     }
@@ -671,6 +684,9 @@ public sealed class ShellService
             null,
             new RectangleGeometry(new Rect(0, 0, size, size))));
     }
+
+    private static string SanitizeProcessArgument(string value) =>
+        value.Replace("\"", "");
 
     private static string? ExtractExecutable(string command)
     {
