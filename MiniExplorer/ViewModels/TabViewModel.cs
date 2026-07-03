@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Collections.ObjectModel;
 using System.Threading;
@@ -514,8 +515,9 @@ public partial class TabViewModel : ObservableObject
                 _watcher = watcher;
                 watcher.EnableRaisingEvents = true;
             }
-            catch
+            catch (Exception ex)
             {
+                Debug.WriteLine($"[TabViewModel] Failed to create FileSystemWatcher for {CurrentPath}: {ex.Message}");
                 DisposeWatcher();
             }
         }
@@ -616,9 +618,9 @@ public partial class TabViewModel : ObservableObject
         {
             // A newer file-system event replaced this refresh.
         }
-        catch
+        catch (Exception ex)
         {
-            // Keep manual refresh available if watching or recovery fails.
+            Debug.WriteLine($"[TabViewModel] Auto-refresh failed for {CurrentPath}: {ex.Message}");
         }
     }
 
@@ -862,9 +864,9 @@ public partial class TabViewModel : ObservableObject
         {
             // Ignore cancelled loads.
         }
-        catch
+        catch (Exception ex)
         {
-            // Skip failed tile icons.
+            Debug.WriteLine($"[TabViewModel] Failed to load tile icon for {entry.FullPath}: {ex.Message}");
         }
     }
 
@@ -992,9 +994,9 @@ public partial class TabViewModel : ObservableObject
         {
             // Ignore cancelled loads.
         }
-        catch
+        catch (Exception ex)
         {
-            // Skip failed thumbnails.
+            Debug.WriteLine($"[TabViewModel] Failed to load thumbnail for {entry.FullPath}: {ex.Message}");
         }
     }
 

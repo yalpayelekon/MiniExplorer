@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -85,8 +86,9 @@ public sealed class ThumbnailService
 
             return DpiHelper.FromHBitmap(hBitmap);
         }
-        catch
+        catch (Exception ex)
         {
+            Debug.WriteLine($"[Thumbnail] Shell thumbnail failed for {path}, trying bitmap fallback: {ex.Message}");
             return LoadBitmapFallback(path, size);
         }
     }
@@ -105,8 +107,9 @@ public sealed class ThumbnailService
             bitmap.Freeze();
             return bitmap;
         }
-        catch
+        catch (Exception ex)
         {
+            Debug.WriteLine($"[Thumbnail] Bitmap fallback failed for {path}: {ex.Message}");
             return null;
         }
     }

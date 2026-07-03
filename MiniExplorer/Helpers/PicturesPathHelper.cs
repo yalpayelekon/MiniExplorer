@@ -54,7 +54,11 @@ public static class PicturesPathHelper
             return normalizedPath.Equals(normalizedRoot, StringComparison.OrdinalIgnoreCase) ||
                    normalizedPath.StartsWith(normalizedRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
         }
-        catch
+        catch (ArgumentException)
+        {
+            return false;
+        }
+        catch (IOException)
         {
             return false;
         }
