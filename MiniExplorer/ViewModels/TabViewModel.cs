@@ -16,6 +16,8 @@ public partial class TabViewModel : ObservableObject
     private static readonly TimeSpan WatchDebounceDelay = TimeSpan.FromMilliseconds(350);
     private static readonly TimeSpan FilterDebounceDelay = TimeSpan.FromMilliseconds(200);
     private const int TileIconWorkerCount = 3;
+    private const int InitialIconAssetCount = 32;
+    private const int MaxRetainedIconAssets = 96;
 
     private readonly FileSystemService _fileSystemService;
     private readonly ShellService _shellService;
@@ -30,6 +32,9 @@ public partial class TabViewModel : ObservableObject
     private readonly object _watcherDisposalLock = new();
     private readonly SemaphoreSlim _iconLoadGate = new(1, 1);
     private readonly HashSet<string> _changedPaths = new(StringComparer.OrdinalIgnoreCase);
+    private readonly LinkedList<string> _iconAssetLru = new();
+    private readonly Dictionary<string, LinkedListNode<string>> _iconAssetNodes =
+        new(StringComparer.OrdinalIgnoreCase);
     private bool _watchingRequested;
     private int _watchGeneration;
     private int _loadGeneration;
@@ -220,8 +225,31 @@ public partial class TabViewModel : ObservableObject
         if (ViewMode == ViewMode.Icons && Items.Count > 0)
         {
             var token = _loadCts?.Token ?? CancellationToken.None;
-            await LoadIconViewAssetsAsync(token);
+            await LoadInitialIconViewAssetsAsync(token);
         }
+    }
+
+    public void RequestIconViewAssets(IEnumerable<string> paths)
+    {
+        if (ViewMode != ViewMode.Icons)
+        {
+            return;
+        }
+
+        var requestedPaths = paths
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        if (requestedPaths.Length == 0)
+        {
+            return;
+        }
+
+        TouchIconAssets(requestedPaths);
+        var requestedSet = requestedPaths.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        _ = LoadIconViewAssetsAsync(
+            _loadCts?.Token ?? CancellationToken.None,
+            prioritizePaths: requestedSet,
+            restrictToPaths: requestedSet);
     }
 
     public void SetTileIconLogicalSize(double logicalSize)
@@ -239,7 +267,7 @@ public partial class TabViewModel : ObservableObject
 
         if (ViewMode == ViewMode.Icons && Items.Count > 0)
         {
-            _ = LoadIconViewAssetsAsync(_loadCts?.Token ?? CancellationToken.None);
+            _ = LoadInitialIconViewAssetsAsync(_loadCts?.Token ?? CancellationToken.None);
         }
     }
 
@@ -247,7 +275,7 @@ public partial class TabViewModel : ObservableObject
     {
         if (ViewMode == ViewMode.Icons && Items.Count > 0)
         {
-            await LoadIconViewAssetsAsync(_loadCts?.Token ?? CancellationToken.None);
+            await LoadInitialIconViewAssetsAsync(_loadCts?.Token ?? CancellationToken.None);
         }
     }
 
@@ -261,7 +289,7 @@ public partial class TabViewModel : ObservableObject
 
         if (ViewMode == ViewMode.Icons && Items.Count > 0)
         {
-            _ = LoadIconViewAssetsAsync(_loadCts?.Token ?? CancellationToken.None);
+            _ = LoadInitialIconViewAssetsAsync(_loadCts?.Token ?? CancellationToken.None);
         }
     }
 
@@ -354,7 +382,7 @@ public partial class TabViewModel : ObservableObject
             {
                 // Populate shell images progressively. Directory navigation should
                 // not remain in the loading state while every icon is decoded.
-                _ = LoadIconViewAssetsAsync(token);
+                _ = LoadInitialIconViewAssetsAsync(token);
             }
 
             OnPropertyChanged(nameof(SelectionStatus));
@@ -717,7 +745,10 @@ public partial class TabViewModel : ObservableObject
         if (ViewMode == ViewMode.Icons && refreshedPaths.Count > 0)
         {
             var prioritizePaths = refreshedPaths.ToHashSet(StringComparer.OrdinalIgnoreCase);
-            await LoadIconViewAssetsAsync(token, prioritizePaths: prioritizePaths);
+            await LoadIconViewAssetsAsync(
+                token,
+                prioritizePaths: prioritizePaths,
+                restrictToPaths: prioritizePaths);
         }
     }
 
@@ -810,14 +841,26 @@ public partial class TabViewModel : ObservableObject
         }
     }
 
+    private Task LoadInitialIconViewAssetsAsync(CancellationToken token)
+    {
+        var initialPaths = Items
+            .Take(InitialIconAssetCount)
+            .Select(entry => entry.FullPath)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        TouchIconAssets(initialPaths);
+        return LoadIconViewAssetsAsync(token, initialPaths, initialPaths);
+    }
+
     private async Task LoadIconViewAssetsAsync(
         CancellationToken token,
-        IReadOnlySet<string>? prioritizePaths = null)
+        IReadOnlySet<string>? prioritizePaths = null,
+        IReadOnlySet<string>? restrictToPaths = null)
     {
         await _iconLoadGate.WaitAsync(token);
         try
         {
             var entries = Items
+                .Where(entry => restrictToPaths is null || restrictToPaths.Contains(entry.FullPath))
                 .Select((entry, index) => (entry, index))
                 .OrderByDescending(x => prioritizePaths?.Contains(x.entry.FullPath) == true)
                 .ThenBy(x => x.index)
@@ -836,6 +879,39 @@ public partial class TabViewModel : ObservableObject
         {
             _iconLoadGate.Release();
             OnPropertyChanged(nameof(SelectionStatus));
+        }
+    }
+
+    private void TouchIconAssets(IEnumerable<string> paths)
+    {
+        foreach (var path in paths)
+        {
+            if (_iconAssetNodes.Remove(path, out var existingNode))
+            {
+                _iconAssetLru.Remove(existingNode);
+            }
+
+            var node = _iconAssetLru.AddLast(path);
+            _iconAssetNodes[path] = node;
+        }
+
+        while (_iconAssetLru.Count > MaxRetainedIconAssets)
+        {
+            var oldest = _iconAssetLru.First;
+            if (oldest is null)
+            {
+                break;
+            }
+
+            _iconAssetLru.RemoveFirst();
+            _iconAssetNodes.Remove(oldest.Value);
+            var entry = Items.FirstOrDefault(
+                item => string.Equals(item.FullPath, oldest.Value, StringComparison.OrdinalIgnoreCase));
+            if (entry is not null)
+            {
+                entry.Thumbnail = null;
+                entry.TileIcon = null;
+            }
         }
     }
 
@@ -1045,5 +1121,12 @@ public partial class TabViewModel : ObservableObject
         _loadCts?.Cancel();
         _loadCts?.Dispose();
         _loadCts = null;
+        _iconAssetLru.Clear();
+        _iconAssetNodes.Clear();
+        foreach (var entry in Items)
+        {
+            entry.Thumbnail = null;
+            entry.TileIcon = null;
+        }
     }
 }

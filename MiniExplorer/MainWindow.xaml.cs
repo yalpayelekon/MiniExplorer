@@ -17,6 +17,7 @@ public partial class MainWindow : Window
     private MainViewModel ViewModel => (MainViewModel)DataContext;
     private bool _syncingSelection;
     private bool _syncingViewModeCombo;
+    private bool _iconAssetRequestPending;
 
     public MainWindow()
     {
@@ -140,9 +141,45 @@ public partial class MainWindow : Window
         if (ViewModel.ActiveTab is not null)
         {
             Dispatcher.BeginInvoke(
-                () => RestoreScrollState(ViewModel.ActiveTab!),
+                () =>
+                {
+                    RestoreScrollState(ViewModel.ActiveTab!);
+                    RequestVisibleIconAssets();
+                },
                 System.Windows.Threading.DispatcherPriority.Loaded);
         }
+    }
+
+    private void IconFileList_ScrollChanged(object sender, ScrollChangedEventArgs e)
+    {
+        if (_iconAssetRequestPending || ViewModel.ViewMode != ViewMode.Icons)
+        {
+            return;
+        }
+
+        _iconAssetRequestPending = true;
+        Dispatcher.BeginInvoke(
+            () =>
+            {
+                _iconAssetRequestPending = false;
+                RequestVisibleIconAssets();
+            },
+            System.Windows.Threading.DispatcherPriority.Background);
+    }
+
+    private void RequestVisibleIconAssets()
+    {
+        if (ViewModel.ActiveTab is not { ViewMode: ViewMode.Icons } tab)
+        {
+            return;
+        }
+
+        var visiblePaths = IconFileList.Items
+            .OfType<FileSystemEntry>()
+            .Where(item => IconFileList.ItemContainerGenerator.ContainerFromItem(item) is ListViewItem)
+            .Select(item => item.FullPath)
+            .ToArray();
+        tab.RequestIconViewAssets(visiblePaths);
     }
 
     private void OnViewModeChanged()

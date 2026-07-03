@@ -485,6 +485,7 @@
                               SelectionChanged="FileList_SelectionChanged"
                               ContextMenuOpening="FileList_ContextMenuOpening"
                               ScrollViewer.CanContentScroll="True"
+                              ScrollViewer.ScrollChanged="IconFileList_ScrollChanged"
                               ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                               VirtualizingPanel.IsVirtualizing="True"
                               VirtualizingPanel.VirtualizationMode="Recycling">
