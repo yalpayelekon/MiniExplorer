@@ -50,7 +50,7 @@ public sealed class FileSystemService
         {
             return await Task.Run(
                 () => ApplyFilterAndSorting(cached, filter, sortField, sortAscending)
-                    .Select(CloneEntry)
+                    .Select(entry => entry.Clone())
                     .ToList(),
                 cancellationToken);
         }
@@ -121,19 +121,9 @@ public sealed class FileSystemService
     {
         var filtered = string.IsNullOrWhiteSpace(filter)
             ? entries
-            : entries.Where(entry => MatchesFilter(entry.Name, filter)).ToList();
+            : entries.Where(entry => entry.MatchesFilter(filter)).ToList();
         return ApplySorting(filtered, sortField, sortAscending);
     }
-
-    private static FileSystemEntry CloneEntry(FileSystemEntry entry) => new()
-    {
-        FullPath = entry.FullPath,
-        Name = entry.Name,
-        IsDirectory = entry.IsDirectory,
-        Size = entry.Size,
-        Modified = entry.Modified,
-        Extension = entry.Extension
-    };
 
     public FileSystemEntry? TryGetEntry(string path)
     {
@@ -299,18 +289,8 @@ public sealed class FileSystemService
             return null;
         }
 
-        var parent = Path.GetDirectoryName(path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+        var parent = Path.GetDirectoryName(FilePathHelper.NormalizeDirectoryPath(path));
         return string.IsNullOrEmpty(parent) ? PathConstants.ThisPc : parent;
-    }
-
-    private static bool MatchesFilter(string name, string? filter)
-    {
-        if (string.IsNullOrWhiteSpace(filter))
-        {
-            return true;
-        }
-
-        return name.Contains(filter.Trim(), StringComparison.OrdinalIgnoreCase);
     }
 
     private static string GetUniqueDestinationPath(string directory, string name)
@@ -369,8 +349,8 @@ public sealed class FileSystemService
 
     private static void CopyDirectory(string sourceDir, string destinationDir)
     {
-        var normalizedSource = Path.GetFullPath(sourceDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
-        var normalizedDestination = Path.GetFullPath(destinationDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+        var normalizedSource = FilePathHelper.NormalizeDirectoryPath(sourceDir);
+        var normalizedDestination = FilePathHelper.NormalizeDirectoryPath(destinationDir);
 
         if (string.Equals(normalizedSource, normalizedDestination, StringComparison.OrdinalIgnoreCase) ||
             IsInsideDirectory(normalizedDestination, normalizedSource))

@@ -49,8 +49,8 @@ public static class PicturesPathHelper
                 return false;
             }
 
-            var normalizedPath = Path.GetFullPath(path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
-            var normalizedRoot = Path.GetFullPath(root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+            var normalizedPath = FilePathHelper.NormalizeDirectoryPath(path);
+            var normalizedRoot = FilePathHelper.NormalizeDirectoryPath(root);
             return normalizedPath.Equals(normalizedRoot, StringComparison.OrdinalIgnoreCase) ||
                    normalizedPath.StartsWith(normalizedRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
         }

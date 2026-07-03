@@ -124,27 +124,16 @@ public partial class TabViewModel : ObservableObject
 
     public async Task NavigateToAsync(string path, bool addToHistory = true)
     {
-        var restartWatcher = _watchingRequested;
-        StopWatching();
-        var watchGeneration = _watchGeneration;
-
-        if (addToHistory && !string.Equals(path, CurrentPath, StringComparison.OrdinalIgnoreCase))
+        await NavigateCoreAsync(() =>
         {
-            _backStack.Push(CurrentPath);
-            _forwardStack.Clear();
-            OnPropertyChanged(nameof(CanGoBack));
-            OnPropertyChanged(nameof(CanGoForward));
-        }
+            if (addToHistory && !string.Equals(path, CurrentPath, StringComparison.OrdinalIgnoreCase))
+            {
+                _backStack.Push(CurrentPath);
+                _forwardStack.Clear();
+            }
 
-        CurrentPath = path;
-        AddressText = path == PathConstants.ThisPc ? ThisPcLabel : path;
-        OnPropertyChanged(nameof(Title));
-        OnPropertyChanged(nameof(CanGoUp));
-        await LoadAsync();
-        if (restartWatcher && watchGeneration == _watchGeneration)
-        {
-            StartWatching();
-        }
+            CurrentPath = path;
+        });
     }
 
     public async Task GoBackAsync()
@@ -154,22 +143,11 @@ public partial class TabViewModel : ObservableObject
             return;
         }
 
-        var restartWatcher = _watchingRequested;
-        StopWatching();
-        var watchGeneration = _watchGeneration;
-        _forwardStack.Push(CurrentPath);
-        var previous = _backStack.Pop();
-        CurrentPath = previous;
-        AddressText = previous == PathConstants.ThisPc ? ThisPcLabel : previous;
-        OnPropertyChanged(nameof(Title));
-        OnPropertyChanged(nameof(CanGoBack));
-        OnPropertyChanged(nameof(CanGoForward));
-        OnPropertyChanged(nameof(CanGoUp));
-        await LoadAsync();
-        if (restartWatcher && watchGeneration == _watchGeneration)
+        await NavigateCoreAsync(() =>
         {
-            StartWatching();
-        }
+            _forwardStack.Push(CurrentPath);
+            CurrentPath = _backStack.Pop();
+        });
     }
 
     public async Task GoForwardAsync()
@@ -179,17 +157,27 @@ public partial class TabViewModel : ObservableObject
             return;
         }
 
+        await NavigateCoreAsync(() =>
+        {
+            _backStack.Push(CurrentPath);
+            CurrentPath = _forwardStack.Pop();
+        });
+    }
+
+    private async Task NavigateCoreAsync(Action applyNavigation)
+    {
         var restartWatcher = _watchingRequested;
         StopWatching();
         var watchGeneration = _watchGeneration;
-        _backStack.Push(CurrentPath);
-        var next = _forwardStack.Pop();
-        CurrentPath = next;
-        AddressText = next == PathConstants.ThisPc ? ThisPcLabel : next;
+
+        applyNavigation();
+
+        AddressText = CurrentPath == PathConstants.ThisPc ? ThisPcLabel : CurrentPath;
         OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(CanGoBack));
         OnPropertyChanged(nameof(CanGoForward));
         OnPropertyChanged(nameof(CanGoUp));
+
         await LoadAsync();
         if (restartWatcher && watchGeneration == _watchGeneration)
         {
@@ -727,15 +715,8 @@ public partial class TabViewModel : ObservableObject
         return string.Equals(parent, CurrentPath, StringComparison.OrdinalIgnoreCase);
     }
 
-    private bool MatchesCurrentFilter(FileSystemEntry entry)
-    {
-        if (string.IsNullOrWhiteSpace(FilterText))
-        {
-            return true;
-        }
-
-        return entry.Name.Contains(FilterText.Trim(), StringComparison.OrdinalIgnoreCase);
-    }
+    private bool MatchesCurrentFilter(FileSystemEntry entry) =>
+        entry.MatchesFilter(FilterText);
 
     private FileSystemEntry? FindExistingEntry(string fullPath) =>
         Items.FirstOrDefault(item => string.Equals(item.FullPath, fullPath, StringComparison.OrdinalIgnoreCase));

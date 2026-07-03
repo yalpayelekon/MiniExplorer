@@ -512,16 +512,8 @@ public partial class MainWindow : Window
         }
     }
 
-    private static ListBoxItem? GetListBoxItemUnderMouse(ListBox listBox, Point position)
-    {
-        var element = listBox.InputHitTest(position) as DependencyObject;
-        while (element is not null and not ListBoxItem)
-        {
-            element = System.Windows.Media.VisualTreeHelper.GetParent(element);
-        }
-
-        return element as ListBoxItem;
-    }
+    private static ListBoxItem? GetListBoxItemUnderMouse(ListBox listBox, Point position) =>
+        FindAncestor<ListBoxItem>(listBox, position);
 
     private void AddressBox_KeyDown(object sender, KeyEventArgs e)
     {
@@ -738,15 +730,18 @@ public partial class MainWindow : Window
         return false;
     }
 
-    private static ListViewItem? GetListViewItemUnderMouse(ListView listView, Point position)
+    private static ListViewItem? GetListViewItemUnderMouse(ListView listView, Point position) =>
+        FindAncestor<ListViewItem>(listView, position);
+
+    private static T? FindAncestor<T>(UIElement container, Point position) where T : DependencyObject
     {
-        var element = listView.InputHitTest(position) as DependencyObject;
-        while (element is not null and not ListViewItem)
+        var element = container.InputHitTest(position) as DependencyObject;
+        while (element is not null and not T)
         {
             element = System.Windows.Media.VisualTreeHelper.GetParent(element);
         }
 
-        return element as ListViewItem;
+        return element as T;
     }
 
     private sealed record ViewModeListItem(ViewMode Mode, string Label);
