@@ -627,6 +627,7 @@ public partial class MainWindow : Window
         menu.Items.Add(new Separator());
         menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_PinQuickAccess"), () => ViewModel.PinToQuickAccessCommand.Execute(folder)));
         menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_CopyPath"), () => ViewModel.CopyPathCommand.Execute(folder)));
+        menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_CopyName"), () => ViewModel.CopyNameCommand.Execute(folder)));
         menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_OpenWithCode"), () => ViewModel.OpenWithCodeCommand.Execute(folder)));
         menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_OpenTerminal"), () => ViewModel.OpenInTerminalCommand.Execute(folder)));
 
@@ -718,6 +719,11 @@ public partial class MainWindow : Window
             ? LocalizationService.Get("Menu_CopyPath")
             : LocalizationService.Get("Menu_CopyPaths", selected.Count);
         menu.Items.Add(CreateMenuItem(copyPathLabel, () => ViewModel.CopyPathCommand.Execute(null)));
+
+        var copyNameLabel = selected.Count == 1
+            ? LocalizationService.Get("Menu_CopyName")
+            : LocalizationService.Get("Menu_CopyNames", selected.Count);
+        menu.Items.Add(CreateMenuItem(copyNameLabel, () => ViewModel.CopyNameCommand.Execute(null)));
 
         menu.Items.Add(new Separator());
         menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_Cut"), () => ViewModel.CutSelectionCommand.Execute(null)));

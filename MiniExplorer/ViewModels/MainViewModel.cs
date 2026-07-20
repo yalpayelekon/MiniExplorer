@@ -1063,6 +1063,39 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void CopyName(FileSystemEntry? entry)
+    {
+        var names = entry is not null
+            ? [entry.Name]
+            : GetSelectedNames();
+
+        if (names.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            if (names.Count == 1)
+            {
+                _shellService.CopyName(names[0]);
+            }
+            else
+            {
+                _shellService.CopyNames(names);
+            }
+
+            GlobalStatus = names.Count == 1
+                ? LocalizationService.Get("Status_NameCopied")
+                : LocalizationService.Get("Status_NamesCopied", names.Count);
+        }
+        catch (Exception ex)
+        {
+            GlobalStatus = ex.Message;
+        }
+    }
+
+    [RelayCommand]
     private void PinToQuickAccess(FileSystemEntry? entry)
     {
         var folders = entry is not null && entry.IsDirectory
@@ -1269,5 +1302,15 @@ public partial class MainViewModel : ObservableObject
         }
 
         return ActiveTab.SelectedItems.Select(i => i.FullPath).ToList();
+    }
+
+    private List<string> GetSelectedNames()
+    {
+        if (ActiveTab is null || ActiveTab.SelectedItems.Count == 0)
+        {
+            return [];
+        }
+
+        return ActiveTab.SelectedItems.Select(i => i.Name).ToList();
     }
 }

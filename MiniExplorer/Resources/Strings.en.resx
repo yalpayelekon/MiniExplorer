@@ -119,6 +119,8 @@
   <data name="Menu_PinFolders" xml:space="preserve"><value>Pin {0} folders to Quick access</value></data>
   <data name="Menu_CopyPath" xml:space="preserve"><value>Copy as path</value></data>
   <data name="Menu_CopyPaths" xml:space="preserve"><value>Copy {0} paths</value></data>
+  <data name="Menu_CopyName" xml:space="preserve"><value>Copy name</value></data>
+  <data name="Menu_CopyNames" xml:space="preserve"><value>Copy {0} names</value></data>
   <data name="Menu_OpenWithCode" xml:space="preserve"><value>Open with VS Code</value></data>
   <data name="Menu_OpenFoldersWithCode" xml:space="preserve"><value>Open {0} folders with VS Code</value></data>
   <data name="Menu_OpenTerminal" xml:space="preserve"><value>Open in terminal</value></data>
@@ -155,6 +157,8 @@
   <data name="Status_Renamed" xml:space="preserve"><value>Renamed.</value></data>
   <data name="Status_PathCopied" xml:space="preserve"><value>Path copied to clipboard.</value></data>
   <data name="Status_PathsCopied" xml:space="preserve"><value>{0} paths copied to clipboard.</value></data>
+  <data name="Status_NameCopied" xml:space="preserve"><value>Name copied to clipboard.</value></data>
+  <data name="Status_NamesCopied" xml:space="preserve"><value>{0} names copied to clipboard.</value></data>
   <data name="Status_Pinned" xml:space="preserve"><value>Pinned to Quick access.</value></data>
   <data name="Status_FoldersPinned" xml:space="preserve"><value>{0} folders pinned to Quick access.</value></data>
   <data name="Status_Unpinned" xml:space="preserve"><value>Unpinned.</value></data>

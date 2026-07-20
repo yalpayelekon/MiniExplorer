@@ -119,6 +119,8 @@
   <data name="Menu_PinFolders" xml:space="preserve"><value>{0} klasörü hızlı erişime sabitle</value></data>
   <data name="Menu_CopyPath" xml:space="preserve"><value>Yol olarak kopyala</value></data>
   <data name="Menu_CopyPaths" xml:space="preserve"><value>{0} yolu kopyala</value></data>
+  <data name="Menu_CopyName" xml:space="preserve"><value>Adı kopyala</value></data>
+  <data name="Menu_CopyNames" xml:space="preserve"><value>{0} adı kopyala</value></data>
   <data name="Menu_OpenWithCode" xml:space="preserve"><value>VS Code ile aç</value></data>
   <data name="Menu_OpenFoldersWithCode" xml:space="preserve"><value>{0} klasörü VS Code ile aç</value></data>
   <data name="Menu_OpenTerminal" xml:space="preserve"><value>Terminalde aç</value></data>
@@ -155,6 +157,8 @@
   <data name="Status_Renamed" xml:space="preserve"><value>Yeniden adlandırıldı.</value></data>
   <data name="Status_PathCopied" xml:space="preserve"><value>Yol panoya kopyalandı.</value></data>
   <data name="Status_PathsCopied" xml:space="preserve"><value>{0} yol panoya kopyalandı.</value></data>
+  <data name="Status_NameCopied" xml:space="preserve"><value>Ad panoya kopyalandı.</value></data>
+  <data name="Status_NamesCopied" xml:space="preserve"><value>{0} ad panoya kopyalandı.</value></data>
   <data name="Status_Pinned" xml:space="preserve"><value>Hızlı erişime sabitlendi.</value></data>
   <data name="Status_FoldersPinned" xml:space="preserve"><value>{0} klasör hızlı erişime sabitlendi.</value></data>
   <data name="Status_Unpinned" xml:space="preserve"><value>Sabitleme kaldırıldı.</value></data>

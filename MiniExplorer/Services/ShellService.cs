@@ -422,6 +422,11 @@ public sealed class ShellService
         Clipboard.SetText(string.Join(Environment.NewLine, lines));
     }
 
+    public void CopyName(string name) => Clipboard.SetText(name);
+
+    public void CopyNames(IEnumerable<string> names) =>
+        Clipboard.SetText(string.Join(Environment.NewLine, names));
+
     private static ImageSource LoadSmallIcon(string path, bool isDirectory)
     {
         var attributes = GetFileAttributes(path, isDirectory);
