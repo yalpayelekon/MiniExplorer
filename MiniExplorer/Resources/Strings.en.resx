@@ -121,6 +121,9 @@
   <data name="Menu_CopyPaths" xml:space="preserve"><value>Copy {0} paths</value></data>
   <data name="Menu_CopyName" xml:space="preserve"><value>Copy name</value></data>
   <data name="Menu_CopyNames" xml:space="preserve"><value>Copy {0} names</value></data>
+  <data name="Menu_CompressToZip" xml:space="preserve"><value>Compress to ZIP</value></data>
+  <data name="Menu_CompressItemsToZip" xml:space="preserve"><value>Compress {0} items to ZIP</value></data>
+  <data name="Menu_ExtractHere" xml:space="preserve"><value>Extract here</value></data>
   <data name="Menu_OpenWithCode" xml:space="preserve"><value>Open with VS Code</value></data>
   <data name="Menu_OpenFoldersWithCode" xml:space="preserve"><value>Open {0} folders with VS Code</value></data>
   <data name="Menu_OpenTerminal" xml:space="preserve"><value>Open in terminal</value></data>
@@ -159,6 +162,10 @@
   <data name="Status_PathsCopied" xml:space="preserve"><value>{0} paths copied to clipboard.</value></data>
   <data name="Status_NameCopied" xml:space="preserve"><value>Name copied to clipboard.</value></data>
   <data name="Status_NamesCopied" xml:space="preserve"><value>{0} names copied to clipboard.</value></data>
+  <data name="Status_Compressing" xml:space="preserve"><value>Creating ZIP archive...</value></data>
+  <data name="Status_Compressed" xml:space="preserve"><value>ZIP archive created.</value></data>
+  <data name="Status_Extracting" xml:space="preserve"><value>Extracting ZIP archive...</value></data>
+  <data name="Status_Extracted" xml:space="preserve"><value>ZIP archive extracted.</value></data>
   <data name="Status_Pinned" xml:space="preserve"><value>Pinned to Quick access.</value></data>
   <data name="Status_FoldersPinned" xml:space="preserve"><value>{0} folders pinned to Quick access.</value></data>
   <data name="Status_Unpinned" xml:space="preserve"><value>Unpinned.</value></data>
@@ -186,4 +193,6 @@
   <data name="Error_LocationNotFound" xml:space="preserve"><value>Location not found.</value></data>
   <data name="Error_VSCodeNotFound" xml:space="preserve"><value>VS Code or Cursor not found.</value></data>
   <data name="Error_NotepadNotFound" xml:space="preserve"><value>Notepad++ not found.</value></data>
+  <data name="Error_ZipLinksNotSupported" xml:space="preserve"><value>Symbolic links and junctions cannot be added to a ZIP archive.</value></data>
+  <data name="Archive_DefaultName" xml:space="preserve"><value>Archive</value></data>
 </root>

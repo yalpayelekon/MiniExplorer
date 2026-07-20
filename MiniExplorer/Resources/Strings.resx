@@ -121,6 +121,9 @@
   <data name="Menu_CopyPaths" xml:space="preserve"><value>{0} yolu kopyala</value></data>
   <data name="Menu_CopyName" xml:space="preserve"><value>Adı kopyala</value></data>
   <data name="Menu_CopyNames" xml:space="preserve"><value>{0} adı kopyala</value></data>
+  <data name="Menu_CompressToZip" xml:space="preserve"><value>ZIP olarak sıkıştır</value></data>
+  <data name="Menu_CompressItemsToZip" xml:space="preserve"><value>{0} öğeyi ZIP olarak sıkıştır</value></data>
+  <data name="Menu_ExtractHere" xml:space="preserve"><value>Buraya çıkar</value></data>
   <data name="Menu_OpenWithCode" xml:space="preserve"><value>VS Code ile aç</value></data>
   <data name="Menu_OpenFoldersWithCode" xml:space="preserve"><value>{0} klasörü VS Code ile aç</value></data>
   <data name="Menu_OpenTerminal" xml:space="preserve"><value>Terminalde aç</value></data>
@@ -159,6 +162,10 @@
   <data name="Status_PathsCopied" xml:space="preserve"><value>{0} yol panoya kopyalandı.</value></data>
   <data name="Status_NameCopied" xml:space="preserve"><value>Ad panoya kopyalandı.</value></data>
   <data name="Status_NamesCopied" xml:space="preserve"><value>{0} ad panoya kopyalandı.</value></data>
+  <data name="Status_Compressing" xml:space="preserve"><value>ZIP arşivi oluşturuluyor...</value></data>
+  <data name="Status_Compressed" xml:space="preserve"><value>ZIP arşivi oluşturuldu.</value></data>
+  <data name="Status_Extracting" xml:space="preserve"><value>ZIP arşivi çıkarılıyor...</value></data>
+  <data name="Status_Extracted" xml:space="preserve"><value>ZIP arşivi çıkarıldı.</value></data>
   <data name="Status_Pinned" xml:space="preserve"><value>Hızlı erişime sabitlendi.</value></data>
   <data name="Status_FoldersPinned" xml:space="preserve"><value>{0} klasör hızlı erişime sabitlendi.</value></data>
   <data name="Status_Unpinned" xml:space="preserve"><value>Sabitleme kaldırıldı.</value></data>
@@ -186,4 +193,6 @@
   <data name="Error_LocationNotFound" xml:space="preserve"><value>Konum bulunamadı.</value></data>
   <data name="Error_VSCodeNotFound" xml:space="preserve"><value>VS Code veya Cursor bulunamadı.</value></data>
   <data name="Error_NotepadNotFound" xml:space="preserve"><value>Notepad++ bulunamadı.</value></data>
+  <data name="Error_ZipLinksNotSupported" xml:space="preserve"><value>Sembolik bağlantılar ve bağlantı noktaları ZIP arşivine eklenemez.</value></data>
+  <data name="Archive_DefaultName" xml:space="preserve"><value>Arşiv</value></data>
 </root>

@@ -628,6 +628,10 @@ public partial class MainWindow : Window
         menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_PinQuickAccess"), () => ViewModel.PinToQuickAccessCommand.Execute(folder)));
         menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_CopyPath"), () => ViewModel.CopyPathCommand.Execute(folder)));
         menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_CopyName"), () => ViewModel.CopyNameCommand.Execute(folder)));
+        if (!isBackground && Directory.GetParent(folder.FullPath) is not null)
+        {
+            menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_CompressToZip"), () => ViewModel.CompressToZipCommand.Execute(folder)));
+        }
         menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_OpenWithCode"), () => ViewModel.OpenWithCodeCommand.Execute(folder)));
         menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_OpenTerminal"), () => ViewModel.OpenInTerminalCommand.Execute(folder)));
 
@@ -724,6 +728,17 @@ public partial class MainWindow : Window
             ? LocalizationService.Get("Menu_CopyName")
             : LocalizationService.Get("Menu_CopyNames", selected.Count);
         menu.Items.Add(CreateMenuItem(copyNameLabel, () => ViewModel.CopyNameCommand.Execute(null)));
+
+        var compressLabel = selected.Count == 1
+            ? LocalizationService.Get("Menu_CompressToZip")
+            : LocalizationService.Get("Menu_CompressItemsToZip", selected.Count);
+        menu.Items.Add(CreateMenuItem(compressLabel, () => ViewModel.CompressToZipCommand.Execute(null)));
+
+        if (single is { IsDirectory: false } &&
+            string.Equals(single.Extension, ".zip", StringComparison.OrdinalIgnoreCase))
+        {
+            menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_ExtractHere"), () => ViewModel.ExtractZipCommand.Execute(single)));
+        }
 
         menu.Items.Add(new Separator());
         menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_Cut"), () => ViewModel.CutSelectionCommand.Execute(null)));

@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.IO;
+using System.IO.Compression;
 using MiniExplorer.Helpers;
 using MiniExplorer.Localization;
 using MiniExplorer.Models;
@@ -292,6 +293,100 @@ public sealed class FileSystemService
         }
     }
 
+    public string CreateZip(
+        IReadOnlyList<string> sourcePaths,
+        string destinationDirectory,
+        string archiveBaseName)
+    {
+        if (sourcePaths.Count == 0)
+        {
+            throw new ArgumentException("At least one source path is required.", nameof(sourcePaths));
+        }
+
+        if (!Directory.Exists(destinationDirectory))
+        {
+            throw new DirectoryNotFoundException(LocalizationService.Get("Error_FolderNotFound"));
+        }
+
+        var archiveName = $"{archiveBaseName}.zip";
+        ValidateItemName(archiveName);
+        var archivePath = GetUniqueDestinationPath(destinationDirectory, archiveName);
+        var temporaryPath = Path.Combine(destinationDirectory, $".{Guid.NewGuid():N}.tmp");
+
+        try
+        {
+            using (var archive = ZipFile.Open(temporaryPath, ZipArchiveMode.Create))
+            {
+                foreach (var sourcePath in sourcePaths)
+                {
+                    if (Directory.Exists(sourcePath))
+                    {
+                        var rootName = sourcePaths.Count == 1
+                            ? string.Empty
+                            : Path.GetFileName(sourcePath.TrimEnd(
+                                Path.DirectorySeparatorChar,
+                                Path.AltDirectorySeparatorChar));
+                        AddDirectoryToArchive(archive, sourcePath, rootName);
+                    }
+                    else if (File.Exists(sourcePath))
+                    {
+                        if ((File.GetAttributes(sourcePath) & FileAttributes.ReparsePoint) != 0)
+                        {
+                            throw new IOException(LocalizationService.Get("Error_ZipLinksNotSupported"));
+                        }
+
+                        archive.CreateEntryFromFile(
+                            sourcePath,
+                            Path.GetFileName(sourcePath),
+                            CompressionLevel.Optimal);
+                    }
+                    else
+                    {
+                        throw new FileNotFoundException(LocalizationService.Get("Error_LocationNotFound"), sourcePath);
+                    }
+                }
+            }
+
+            File.Move(temporaryPath, archivePath);
+            return archivePath;
+        }
+        catch
+        {
+            TryDeleteFile(temporaryPath);
+
+            throw;
+        }
+    }
+
+    public string ExtractZip(string archivePath)
+    {
+        if (!File.Exists(archivePath))
+        {
+            throw new FileNotFoundException(LocalizationService.Get("Error_LocationNotFound"), archivePath);
+        }
+
+        var destinationDirectory = Path.GetDirectoryName(archivePath)
+            ?? throw new InvalidOperationException(LocalizationService.Get("Error_InvalidPath"));
+        var folderName = Path.GetFileNameWithoutExtension(archivePath);
+        if (string.IsNullOrWhiteSpace(folderName))
+        {
+            folderName = LocalizationService.Get("Archive_DefaultName");
+        }
+        var extractionPath = GetUniqueDestinationPath(destinationDirectory, folderName);
+
+        try
+        {
+            ZipFile.ExtractToDirectory(archivePath, extractionPath, overwriteFiles: false);
+            return extractionPath;
+        }
+        catch
+        {
+            TryDeleteDirectory(extractionPath);
+
+            throw;
+        }
+    }
+
     public string? GetParentPath(string path)
     {
         if (path == PathConstants.ThisPc)
@@ -390,6 +485,75 @@ public sealed class FileSystemService
         {
             var target = Path.Combine(destinationDir, Path.GetFileName(directory));
             CopyDirectory(directory, target);
+        }
+    }
+
+    private static void AddDirectoryToArchive(
+        ZipArchive archive,
+        string sourceDirectory,
+        string entryPrefix)
+    {
+        if ((File.GetAttributes(sourceDirectory) & FileAttributes.ReparsePoint) != 0)
+        {
+            throw new IOException(LocalizationService.Get("Error_ZipLinksNotSupported"));
+        }
+
+        var normalizedPrefix = entryPrefix.Replace(Path.DirectorySeparatorChar, '/');
+        if (!string.IsNullOrEmpty(normalizedPrefix))
+        {
+            archive.CreateEntry($"{normalizedPrefix}/");
+        }
+
+        foreach (var file in Directory.EnumerateFiles(sourceDirectory))
+        {
+            if ((File.GetAttributes(file) & FileAttributes.ReparsePoint) != 0)
+            {
+                throw new IOException(LocalizationService.Get("Error_ZipLinksNotSupported"));
+            }
+
+            var entryName = string.IsNullOrEmpty(normalizedPrefix)
+                ? Path.GetFileName(file)
+                : $"{normalizedPrefix}/{Path.GetFileName(file)}";
+            archive.CreateEntryFromFile(file, entryName, CompressionLevel.Optimal);
+        }
+
+        foreach (var directory in Directory.EnumerateDirectories(sourceDirectory))
+        {
+            var directoryName = Path.GetFileName(directory);
+            var childPrefix = string.IsNullOrEmpty(normalizedPrefix)
+                ? directoryName
+                : $"{normalizedPrefix}/{directoryName}";
+            AddDirectoryToArchive(archive, directory, childPrefix);
+        }
+    }
+
+    private static void TryDeleteFile(string path)
+    {
+        try
+        {
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+        catch
+        {
+            // Preserve the original archive error.
+        }
+    }
+
+    private static void TryDeleteDirectory(string path)
+    {
+        try
+        {
+            if (Directory.Exists(path))
+            {
+                Directory.Delete(path, recursive: true);
+            }
+        }
+        catch
+        {
+            // Preserve the original extraction error.
         }
     }
 }

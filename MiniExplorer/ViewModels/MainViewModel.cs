@@ -1096,6 +1096,66 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private async Task CompressToZipAsync(FileSystemEntry? entry)
+    {
+        var selected = entry is not null
+            ? [entry]
+            : ActiveTab?.SelectedItems.ToList() ?? [];
+
+        if (selected.Count == 0 || ActiveTab is not { } tab)
+        {
+            return;
+        }
+
+        var destinationDirectory = Path.GetDirectoryName(selected[0].FullPath);
+        if (string.IsNullOrEmpty(destinationDirectory))
+        {
+            GlobalStatus = LocalizationService.Get("Error_InvalidDestination");
+            return;
+        }
+
+        var archiveBaseName = selected.Count == 1
+            ? GetArchiveBaseName(selected[0])
+            : LocalizationService.Get("Archive_DefaultName");
+
+        try
+        {
+            GlobalStatus = LocalizationService.Get("Status_Compressing");
+            var paths = selected.Select(item => item.FullPath).ToList();
+            await Task.Run(() => _fileSystemService.CreateZip(paths, destinationDirectory, archiveBaseName));
+            await tab.RefreshAsync();
+            GlobalStatus = LocalizationService.Get("Status_Compressed");
+        }
+        catch (Exception ex)
+        {
+            GlobalStatus = ex.Message;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ExtractZipAsync(FileSystemEntry? entry)
+    {
+        if (entry is null || entry.IsDirectory ||
+            !string.Equals(entry.Extension, ".zip", StringComparison.OrdinalIgnoreCase) ||
+            ActiveTab is not { } tab)
+        {
+            return;
+        }
+
+        try
+        {
+            GlobalStatus = LocalizationService.Get("Status_Extracting");
+            await Task.Run(() => _fileSystemService.ExtractZip(entry.FullPath));
+            await tab.RefreshAsync();
+            GlobalStatus = LocalizationService.Get("Status_Extracted");
+        }
+        catch (Exception ex)
+        {
+            GlobalStatus = ex.Message;
+        }
+    }
+
+    [RelayCommand]
     private void PinToQuickAccess(FileSystemEntry? entry)
     {
         var folders = entry is not null && entry.IsDirectory
@@ -1312,5 +1372,16 @@ public partial class MainViewModel : ObservableObject
         }
 
         return ActiveTab.SelectedItems.Select(i => i.Name).ToList();
+    }
+
+    private static string GetArchiveBaseName(FileSystemEntry entry)
+    {
+        if (entry.IsDirectory)
+        {
+            return entry.Name;
+        }
+
+        var baseName = Path.GetFileNameWithoutExtension(entry.Name);
+        return string.IsNullOrWhiteSpace(baseName) ? entry.Name : baseName;
     }
 }
