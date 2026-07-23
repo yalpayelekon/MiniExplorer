@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.Json;
+using MiniExplorer.Helpers;
 
 namespace MiniExplorer.Services;
 
@@ -12,11 +13,7 @@ public sealed class QuickAccessService
 
     public QuickAccessService()
     {
-        var directory = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "MiniExplorer");
-        Directory.CreateDirectory(directory);
-        _storagePath = Path.Combine(directory, "quickaccess.json");
+        _storagePath = PathConstants.GetAppDataFilePath("quickaccess.json");
         Load();
     }
 

@@ -12,11 +12,7 @@ public sealed class SessionService
 
     public SessionService()
     {
-        var directory = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "MiniExplorer");
-        Directory.CreateDirectory(directory);
-        _storagePath = Path.Combine(directory, "session.json");
+        _storagePath = PathConstants.GetAppDataFilePath("session.json");
     }
 
     public TabSession? Load() => JsonFileHelper.Read<TabSession>(_storagePath);

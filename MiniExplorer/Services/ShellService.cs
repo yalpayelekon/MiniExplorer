@@ -187,33 +187,33 @@ public sealed class ShellService
         throw new InvalidOperationException(LocalizationService.Get("Error_LocationNotFound"));
     }
 
-    public void OpenWithCode(string path)
+    public void OpenWithCode(string path) =>
+        LaunchFirstCandidate(CodeCandidatePaths, path, "Error_VSCodeNotFound");
+
+    public void OpenWithNotepadPlusPlus(string path) =>
+        LaunchFirstCandidate(NotepadPlusPlusCandidatePaths, path, "Error_NotepadNotFound");
+
+    private static void LaunchFirstCandidate(
+        IReadOnlyList<string> candidatePaths,
+        string argument,
+        string notFoundErrorKey)
     {
-        foreach (var candidate in CodeCandidatePaths)
+        foreach (var candidate in candidatePaths)
         {
             try
             {
-                if (candidate is "code" or "cursor")
+                if (candidate.Contains('\\') && !File.Exists(candidate))
                 {
-                    Process.Start(new ProcessStartInfo
-                    {
-                        FileName = candidate,
-                        Arguments = $"\"{path}\"",
-                        UseShellExecute = true
-                    });
-                    return;
+                    continue;
                 }
 
-                if (File.Exists(candidate))
+                Process.Start(new ProcessStartInfo
                 {
-                    Process.Start(new ProcessStartInfo
-                    {
-                        FileName = candidate,
-                        Arguments = $"\"{path}\"",
-                        UseShellExecute = true
-                    });
-                    return;
-                }
+                    FileName = candidate,
+                    Arguments = $"\"{argument}\"",
+                    UseShellExecute = true
+                });
+                return;
             }
             catch
             {
@@ -221,44 +221,7 @@ public sealed class ShellService
             }
         }
 
-        throw new InvalidOperationException(LocalizationService.Get("Error_VSCodeNotFound"));
-    }
-
-    public void OpenWithNotepadPlusPlus(string path)
-    {
-        foreach (var candidate in NotepadPlusPlusCandidatePaths)
-        {
-            try
-            {
-                if (candidate is "notepad++.exe")
-                {
-                    Process.Start(new ProcessStartInfo
-                    {
-                        FileName = candidate,
-                        Arguments = $"\"{path}\"",
-                        UseShellExecute = true
-                    });
-                    return;
-                }
-
-                if (File.Exists(candidate))
-                {
-                    Process.Start(new ProcessStartInfo
-                    {
-                        FileName = candidate,
-                        Arguments = $"\"{path}\"",
-                        UseShellExecute = true
-                    });
-                    return;
-                }
-            }
-            catch
-            {
-                // Try next candidate.
-            }
-        }
-
-        throw new InvalidOperationException(LocalizationService.Get("Error_NotepadNotFound"));
+        throw new InvalidOperationException(LocalizationService.Get(notFoundErrorKey));
     }
 
     public void RunAsAdmin(string path)

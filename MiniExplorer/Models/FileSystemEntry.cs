@@ -95,6 +95,20 @@ public sealed class FileSystemEntry : INotifyPropertyChanged
         OnPropertyChanged(nameof(ModifiedDisplay));
     }
 
+    public bool MatchesFilter(string? filter) =>
+        string.IsNullOrWhiteSpace(filter) ||
+        Name.Contains(filter.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    public FileSystemEntry Clone() => new()
+    {
+        FullPath = FullPath,
+        Name = Name,
+        IsDirectory = IsDirectory,
+        Size = Size,
+        Modified = Modified,
+        Extension = Extension
+    };
+
     public string SizeDisplay => IsDirectory || Size is null ? string.Empty : FormatSize(Size.Value);
 
     public string ModifiedDisplay => Modified?.ToString("g") ?? string.Empty;

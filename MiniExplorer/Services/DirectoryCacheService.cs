@@ -27,7 +27,7 @@ public sealed class DirectoryCacheService
 
         try
         {
-            var normalizedPath = Path.GetFullPath(path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+            var normalizedPath = FilePathHelper.NormalizeDirectoryPath(path);
             // Don't cache root drives (e.g., "C:\")
             if (normalizedPath.Length <= 3 && normalizedPath.EndsWith(Path.VolumeSeparatorChar.ToString()))
             {
@@ -104,7 +104,7 @@ public sealed class DirectoryCacheService
         }
 
         var key = NormalizePath(path);
-        var clones = entries.Select(CloneEntry).ToList();
+        var clones = entries.Select(entry => entry.Clone()).ToList();
         lock (_lock)
         {
             if (_cache.Remove(key, out var previous))
@@ -207,17 +207,7 @@ public sealed class DirectoryCacheService
     }
 
     private static string NormalizePath(string path) =>
-        Path.GetFullPath(path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
-
-    private static FileSystemEntry CloneEntry(FileSystemEntry entry) => new()
-    {
-        FullPath = entry.FullPath,
-        Name = entry.Name,
-        IsDirectory = entry.IsDirectory,
-        Size = entry.Size,
-        Modified = entry.Modified,
-        Extension = entry.Extension
-    };
+        FilePathHelper.NormalizeDirectoryPath(path);
 
     private sealed record CachedListing(IReadOnlyList<FileSystemEntry> Entries);
 }

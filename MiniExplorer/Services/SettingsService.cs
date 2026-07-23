@@ -1,4 +1,3 @@
-using System.IO;
 using System.Text.Json;
 using MiniExplorer.Helpers;
 using MiniExplorer.Models;
@@ -12,11 +11,7 @@ public sealed class SettingsService
 
     public SettingsService()
     {
-        var directory = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "MiniExplorer");
-        Directory.CreateDirectory(directory);
-        _storagePath = Path.Combine(directory, "settings.json");
+        _storagePath = PathConstants.GetAppDataFilePath("settings.json");
     }
 
     public AppSettings Load() =>
