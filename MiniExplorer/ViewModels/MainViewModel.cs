@@ -1030,6 +1030,29 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
+    public async Task MoveDroppedItemsAsync(
+        IReadOnlyList<string> sourcePaths,
+        string destinationDirectory)
+    {
+        if (ActiveTab is null ||
+            sourcePaths.Count == 0 ||
+            !Directory.Exists(destinationDirectory))
+        {
+            return;
+        }
+
+        try
+        {
+            _fileSystemService.CopyItems(sourcePaths, destinationDirectory, move: true);
+            await ActiveTab.RefreshAsync();
+            GlobalStatus = LocalizationService.Get("Status_MoveComplete");
+        }
+        catch (Exception ex)
+        {
+            GlobalStatus = ex.Message;
+        }
+    }
+
     [RelayCommand]
     private async Task DeleteSelectionAsync()
     {

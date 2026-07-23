@@ -42,6 +42,7 @@ code-signed, Windows SmartScreen may display a warning when it is first run.
 - Copy, cut, paste, rename, and move items to the Recycle Bin
 - Copy item names or full paths from the context menu
 - Compress files and folders to ZIP archives and extract ZIP files
+- Move selected items into folders with in-app drag and drop
 - Drag files and folders to Explorer, the desktop, and other Windows apps (multi-selection supported)
 - Open files with their associated applications
 - Open folders in Windows Explorer or Visual Studio Code

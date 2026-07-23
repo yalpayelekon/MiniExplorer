@@ -124,7 +124,8 @@ public partial class MainWindow : Window
                     var item = GetListViewItemUnderMouse(lv, position);
                     return item?.Content as FileSystemEntry;
                 },
-                () => GetAllSelectedEntries().Select(entry => entry.FullPath).ToList());
+                () => GetAllSelectedEntries().Select(entry => entry.FullPath).ToList(),
+                (paths, destination) => ViewModel.MoveDroppedItemsAsync(paths, destination));
         }
 
         Attach(FileList);
