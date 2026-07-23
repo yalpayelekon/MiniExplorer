@@ -244,6 +244,18 @@
                             Visibility="{Binding DataContext.ShowExplorerButton, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}"
                             Command="{Binding DataContext.OpenCurrentPathInExplorerCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                             ToolTip="{Binding Source={x:Static loc:LocalizationNotifier.Instance}, Path=Revision, Converter={StaticResource Loc}, ConverterParameter=Toolbar_OpenExplorer}"/>
+                    <Button Style="{StaticResource ToolbarButtonStyle}"
+                            FontFamily="Segoe MDL2 Assets"
+                            Content="&#xE7C3;"
+                            Visibility="{Binding DataContext.ShowExplorerButton, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}"
+                            Command="{Binding DataContext.CreateFileCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                            ToolTip="{Binding Source={x:Static loc:LocalizationNotifier.Instance}, Path=Revision, Converter={StaticResource Loc}, ConverterParameter=Toolbar_CreateFile}"/>
+                    <Button Style="{StaticResource ToolbarButtonStyle}"
+                            FontFamily="Segoe MDL2 Assets"
+                            Content="&#xE8F4;"
+                            Visibility="{Binding DataContext.ShowExplorerButton, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}"
+                            Command="{Binding DataContext.CreateFolderCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                            ToolTip="{Binding Source={x:Static loc:LocalizationNotifier.Instance}, Path=Revision, Converter={StaticResource Loc}, ConverterParameter=Toolbar_CreateFolder}"/>
                 </StackPanel>
                 <TextBox Grid.Column="1"
                          Style="{StaticResource ToolbarTextBoxStyle}"

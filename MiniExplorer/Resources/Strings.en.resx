@@ -104,6 +104,8 @@
   <data name="Toolbar_Refresh" xml:space="preserve"><value>Refresh (F5)</value></data>
   <data name="Toolbar_CopyPath" xml:space="preserve"><value>Copy path</value></data>
   <data name="Toolbar_OpenExplorer" xml:space="preserve"><value>Open in Explorer</value></data>
+  <data name="Toolbar_CreateFile" xml:space="preserve"><value>Create file</value></data>
+  <data name="Toolbar_CreateFolder" xml:space="preserve"><value>Create folder</value></data>
   <data name="Toolbar_Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="Toolbar_Filter" xml:space="preserve"><value>Filter in current folder</value></data>
   <data name="Column_Name" xml:space="preserve"><value>Name</value></data>
@@ -139,8 +141,16 @@
   <data name="Menu_EditNotepad" xml:space="preserve"><value>Edit with Notepad++</value></data>
   <data name="Menu_RunAsAdmin" xml:space="preserve"><value>Run as administrator</value></data>
   <data name="Menu_OpenWith" xml:space="preserve"><value>Open with...</value></data>
+  <data name="Menu_CreateFile" xml:space="preserve"><value>New file</value></data>
+  <data name="Menu_CreateFolder" xml:space="preserve"><value>New folder</value></data>
   <data name="Dialog_RenameTitle" xml:space="preserve"><value>Rename</value></data>
   <data name="Dialog_NewName" xml:space="preserve"><value>New name:</value></data>
+  <data name="Dialog_CreateFileTitle" xml:space="preserve"><value>Create file</value></data>
+  <data name="Dialog_CreateFolderTitle" xml:space="preserve"><value>Create folder</value></data>
+  <data name="Dialog_FileName" xml:space="preserve"><value>File name:</value></data>
+  <data name="Dialog_FolderName" xml:space="preserve"><value>Folder name:</value></data>
+  <data name="Default_NewFileName" xml:space="preserve"><value>New File.txt</value></data>
+  <data name="Default_NewFolderName" xml:space="preserve"><value>New Folder</value></data>
   <data name="Dialog_OpenWithOpen" xml:space="preserve"><value>Open</value></data>
   <data name="Dialog_OpenWithOther" xml:space="preserve"><value>Other app...</value></data>
   <data name="Status_ItemsSelected" xml:space="preserve"><value>{0} items selected</value></data>
@@ -150,6 +160,9 @@
   <data name="Status_ExplorerOpenFailed" xml:space="preserve"><value>This location cannot be opened in Explorer.</value></data>
   <data name="Status_OpenedInExplorer" xml:space="preserve"><value>Opened in Explorer.</value></data>
   <data name="Status_InvalidPath" xml:space="preserve"><value>Invalid folder path.</value></data>
+  <data name="Status_CreateInvalidFolder" xml:space="preserve"><value>Items cannot be created at this location.</value></data>
+  <data name="Status_FileCreated" xml:space="preserve"><value>File created.</value></data>
+  <data name="Status_FolderCreated" xml:space="preserve"><value>Folder created.</value></data>
   <data name="Status_ItemsCut" xml:space="preserve"><value>{0} items cut.</value></data>
   <data name="Status_ItemsCopied" xml:space="preserve"><value>{0} items copied.</value></data>
   <data name="Status_PasteInvalidFolder" xml:space="preserve"><value>Select a valid folder to paste into.</value></data>
@@ -187,6 +200,7 @@
   <data name="Error_NameReserved" xml:space="preserve"><value>This name cannot be used.</value></data>
   <data name="Error_NameContainsPath" xml:space="preserve"><value>Name cannot contain path.</value></data>
   <data name="Error_InvalidCharacters" xml:space="preserve"><value>Name contains invalid characters.</value></data>
+  <data name="Error_ItemAlreadyExists" xml:space="preserve"><value>An item with this name already exists.</value></data>
   <data name="Error_CannotCopyIntoSelf" xml:space="preserve"><value>Folder cannot be copied into itself or its subfolder.</value></data>
   <data name="Error_FolderNotFound" xml:space="preserve"><value>Folder not found.</value></data>
   <data name="Error_TerminalNotFound" xml:space="preserve"><value>Terminal application not found.</value></data>

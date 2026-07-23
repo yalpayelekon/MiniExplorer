@@ -104,6 +104,8 @@
   <data name="Toolbar_Refresh" xml:space="preserve"><value>Yenile (F5)</value></data>
   <data name="Toolbar_CopyPath" xml:space="preserve"><value>Yolu kopyala</value></data>
   <data name="Toolbar_OpenExplorer" xml:space="preserve"><value>Explorer'da aç</value></data>
+  <data name="Toolbar_CreateFile" xml:space="preserve"><value>Dosya oluştur</value></data>
+  <data name="Toolbar_CreateFolder" xml:space="preserve"><value>Klasör oluştur</value></data>
   <data name="Toolbar_Settings" xml:space="preserve"><value>Ayarlar</value></data>
   <data name="Toolbar_Filter" xml:space="preserve"><value>Mevcut klasörde filtrele</value></data>
   <data name="Column_Name" xml:space="preserve"><value>Ad</value></data>
@@ -139,8 +141,16 @@
   <data name="Menu_EditNotepad" xml:space="preserve"><value>Notepad++ ile düzenle</value></data>
   <data name="Menu_RunAsAdmin" xml:space="preserve"><value>Yönetici olarak çalıştır</value></data>
   <data name="Menu_OpenWith" xml:space="preserve"><value>Birlikte aç...</value></data>
+  <data name="Menu_CreateFile" xml:space="preserve"><value>Yeni dosya</value></data>
+  <data name="Menu_CreateFolder" xml:space="preserve"><value>Yeni klasör</value></data>
   <data name="Dialog_RenameTitle" xml:space="preserve"><value>Yeniden adlandır</value></data>
   <data name="Dialog_NewName" xml:space="preserve"><value>Yeni ad:</value></data>
+  <data name="Dialog_CreateFileTitle" xml:space="preserve"><value>Dosya oluştur</value></data>
+  <data name="Dialog_CreateFolderTitle" xml:space="preserve"><value>Klasör oluştur</value></data>
+  <data name="Dialog_FileName" xml:space="preserve"><value>Dosya adı:</value></data>
+  <data name="Dialog_FolderName" xml:space="preserve"><value>Klasör adı:</value></data>
+  <data name="Default_NewFileName" xml:space="preserve"><value>Yeni Dosya.txt</value></data>
+  <data name="Default_NewFolderName" xml:space="preserve"><value>Yeni Klasör</value></data>
   <data name="Dialog_OpenWithOpen" xml:space="preserve"><value>Aç</value></data>
   <data name="Dialog_OpenWithOther" xml:space="preserve"><value>Başka uygulama...</value></data>
   <data name="Status_ItemsSelected" xml:space="preserve"><value>{0} öğe seçildi</value></data>
@@ -150,6 +160,9 @@
   <data name="Status_ExplorerOpenFailed" xml:space="preserve"><value>Bu konum Explorer'da açılamıyor.</value></data>
   <data name="Status_OpenedInExplorer" xml:space="preserve"><value>Explorer'da açıldı.</value></data>
   <data name="Status_InvalidPath" xml:space="preserve"><value>Geçersiz klasör yolu.</value></data>
+  <data name="Status_CreateInvalidFolder" xml:space="preserve"><value>Bu konumda öğe oluşturulamaz.</value></data>
+  <data name="Status_FileCreated" xml:space="preserve"><value>Dosya oluşturuldu.</value></data>
+  <data name="Status_FolderCreated" xml:space="preserve"><value>Klasör oluşturuldu.</value></data>
   <data name="Status_ItemsCut" xml:space="preserve"><value>{0} öğe kesildi.</value></data>
   <data name="Status_ItemsCopied" xml:space="preserve"><value>{0} öğe kopyalandı.</value></data>
   <data name="Status_PasteInvalidFolder" xml:space="preserve"><value>Yapıştırma için geçerli bir klasör seçin.</value></data>
@@ -187,6 +200,7 @@
   <data name="Error_NameReserved" xml:space="preserve"><value>Bu ad kullanılamaz.</value></data>
   <data name="Error_NameContainsPath" xml:space="preserve"><value>Ad yol içeremez.</value></data>
   <data name="Error_InvalidCharacters" xml:space="preserve"><value>Ad geçersiz karakter içeriyor.</value></data>
+  <data name="Error_ItemAlreadyExists" xml:space="preserve"><value>Bu ada sahip bir öğe zaten var.</value></data>
   <data name="Error_CannotCopyIntoSelf" xml:space="preserve"><value>Klasör kendi içine veya alt klasörüne kopyalanamaz.</value></data>
   <data name="Error_FolderNotFound" xml:space="preserve"><value>Klasör bulunamadı.</value></data>
   <data name="Error_TerminalNotFound" xml:space="preserve"><value>Terminal uygulaması bulunamadı.</value></data>

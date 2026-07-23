@@ -38,6 +38,7 @@ code-signed, Windows SmartScreen may display a warning when it is first run.
 - Pin folders to Quick Access
 - Filter the contents of the current folder
 - Preview pictures in a thumbnail layout
+- Create files and folders from the toolbar or context menu
 - Copy, cut, paste, rename, and move items to the Recycle Bin
 - Copy item names or full paths from the context menu
 - Compress files and folders to ZIP archives and extract ZIP files

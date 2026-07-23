@@ -14,7 +14,8 @@
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <TextBlock Foreground="{DynamicResource Brush.Foreground}" Margin="0,0,0,8"
+        <TextBlock x:Name="PromptBlock"
+                   Foreground="{DynamicResource Brush.Foreground}" Margin="0,0,0,8"
                    Text="{Binding Source={x:Static loc:LocalizationNotifier.Instance}, Path=Revision, Converter={StaticResource Loc}, ConverterParameter=Dialog_NewName}"/>
         <TextBox x:Name="NameBox"
                  Grid.Row="1"

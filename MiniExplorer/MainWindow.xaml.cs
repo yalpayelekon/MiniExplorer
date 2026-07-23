@@ -624,6 +624,8 @@ public partial class MainWindow : Window
         }
 
         menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_OpenNewTab"), () => ViewModel.OpenItemInNewTabCommand.Execute(folder)));
+        menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_CreateFile"), () => ViewModel.CreateFileCommand.Execute(folder.FullPath)));
+        menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_CreateFolder"), () => ViewModel.CreateFolderCommand.Execute(folder.FullPath)));
         menu.Items.Add(new Separator());
         menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_PinQuickAccess"), () => ViewModel.PinToQuickAccessCommand.Execute(folder)));
         menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_CopyPath"), () => ViewModel.CopyPathCommand.Execute(folder)));

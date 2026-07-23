@@ -835,6 +835,63 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private Task CreateFileAsync(string? directoryPath) =>
+        CreateItemAsync(directoryPath, isFolder: false);
+
+    [RelayCommand]
+    private Task CreateFolderAsync(string? directoryPath) =>
+        CreateItemAsync(directoryPath, isFolder: true);
+
+    private async Task CreateItemAsync(string? directoryPath, bool isFolder)
+    {
+        var targetDirectory = string.IsNullOrWhiteSpace(directoryPath)
+            ? GetCurrentFolderEntry()?.FullPath
+            : directoryPath;
+        if (string.IsNullOrWhiteSpace(targetDirectory) || !Directory.Exists(targetDirectory))
+        {
+            GlobalStatus = LocalizationService.Get("Status_CreateInvalidFolder");
+            return;
+        }
+
+        var dialog = new RenameDialog(
+            LocalizationService.Get(isFolder ? "Default_NewFolderName" : "Default_NewFileName"),
+            LocalizationService.Get(isFolder ? "Dialog_CreateFolderTitle" : "Dialog_CreateFileTitle"),
+            LocalizationService.Get(isFolder ? "Dialog_FolderName" : "Dialog_FileName"))
+        {
+            Owner = Application.Current.MainWindow
+        };
+
+        if (dialog.ShowDialog() != true || string.IsNullOrWhiteSpace(dialog.NewName))
+        {
+            return;
+        }
+
+        try
+        {
+            if (isFolder)
+            {
+                _fileSystemService.CreateFolder(targetDirectory, dialog.NewName);
+            }
+            else
+            {
+                _fileSystemService.CreateFile(targetDirectory, dialog.NewName);
+            }
+
+            if (ActiveTab is not null &&
+                string.Equals(ActiveTab.CurrentPath, targetDirectory, StringComparison.OrdinalIgnoreCase))
+            {
+                await ActiveTab.RefreshAsync();
+            }
+
+            GlobalStatus = LocalizationService.Get(isFolder ? "Status_FolderCreated" : "Status_FileCreated");
+        }
+        catch (Exception ex)
+        {
+            GlobalStatus = ex.Message;
+        }
+    }
+
+    [RelayCommand]
     private async Task NavigateAddressAsync()
     {
         if (ActiveTab is null)

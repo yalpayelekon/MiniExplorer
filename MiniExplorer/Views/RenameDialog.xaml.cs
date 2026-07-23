@@ -8,9 +8,19 @@ public partial class RenameDialog : Window
 {
     public string NewName { get; private set; } = string.Empty;
 
-    public RenameDialog(string currentName)
+    public RenameDialog(string currentName, string? title = null, string? prompt = null)
     {
         InitializeComponent();
+        if (!string.IsNullOrWhiteSpace(title))
+        {
+            Title = title;
+        }
+
+        if (!string.IsNullOrWhiteSpace(prompt))
+        {
+            PromptBlock.Text = prompt;
+        }
+
         NameBox.Text = currentName;
         NameBox.SelectAll();
         NameBox.Focus();

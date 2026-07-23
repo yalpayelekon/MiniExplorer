@@ -229,6 +229,25 @@ public sealed class FileSystemService
         File.Move(path, destination);
     }
 
+    public string CreateFile(string directoryPath, string name)
+    {
+        var path = GetNewItemPath(directoryPath, name);
+        using (new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+        {
+        }
+
+        _directoryCache?.InvalidateDirectory(directoryPath);
+        return path;
+    }
+
+    public string CreateFolder(string directoryPath, string name)
+    {
+        var path = GetNewItemPath(directoryPath, name);
+        Directory.CreateDirectory(path);
+        _directoryCache?.InvalidateDirectory(directoryPath);
+        return path;
+    }
+
     public void CopyItems(IEnumerable<string> sourcePaths, string destinationDirectory, bool move)
     {
         foreach (var sourcePath in sourcePaths)
@@ -431,6 +450,29 @@ public sealed class FileSystemService
 
             counter++;
         }
+    }
+
+    private static string GetNewItemPath(string directoryPath, string name)
+    {
+        if (!Directory.Exists(directoryPath))
+        {
+            throw new DirectoryNotFoundException(LocalizationService.Get("Error_FolderNotFound"));
+        }
+
+        var trimmedName = name.Trim();
+        ValidateItemName(trimmedName);
+        var path = Path.GetFullPath(Path.Combine(directoryPath, trimmedName));
+        if (!FilePathHelper.IsDirectChildPath(directoryPath, path))
+        {
+            throw new InvalidOperationException(LocalizationService.Get("Error_InvalidDestination"));
+        }
+
+        if (File.Exists(path) || Directory.Exists(path))
+        {
+            throw new IOException(LocalizationService.Get("Error_ItemAlreadyExists"));
+        }
+
+        return path;
     }
 
     private static void ValidateItemName(string newName)
