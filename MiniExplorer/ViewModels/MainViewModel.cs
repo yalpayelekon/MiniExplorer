@@ -900,11 +900,11 @@ public partial class MainViewModel : ObservableObject
         }
 
         var text = ActiveTab.AddressText.Trim();
-        if (LocalizationService.IsThisPcDisplay(text))
+        if (LocalizationService.TryResolveVirtualPath(text) is { } virtualPath)
         {
-            await ActiveTab.NavigateToAsync(PathConstants.ThisPc);
+            await ActiveTab.NavigateToAsync(virtualPath);
         }
-        else if (Directory.Exists(text))
+        else if (Directory.Exists(text) && !PathConstants.IsRecycleBinBackingPath(text))
         {
             await ActiveTab.NavigateToAsync(text);
         }
@@ -923,6 +923,12 @@ public partial class MainViewModel : ObservableObject
     {
         if (entry is null || ActiveTab is null)
         {
+            return;
+        }
+
+        if (entry.IsRecycleBinItem || IsInRecycleBin)
+        {
+            GlobalStatus = LocalizationService.Get("Status_TrashOpenUnsupported");
             return;
         }
 
@@ -953,7 +959,7 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void OpenItemInNewTab(FileSystemEntry? entry)
     {
-        if (entry is null || !entry.IsDirectory)
+        if (entry is null || !entry.IsDirectory || entry.IsRecycleBinItem || IsInRecycleBin)
         {
             return;
         }
@@ -964,6 +970,12 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void CutSelection()
     {
+        if (IsInRecycleBin || HasRecycleBinSelection())
+        {
+            GlobalStatus = LocalizationService.Get("Status_TrashActionUnsupported");
+            return;
+        }
+
         var paths = GetSelectedPaths();
         if (paths.Count == 0)
         {
@@ -977,6 +989,12 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void CopySelection()
     {
+        if (IsInRecycleBin || HasRecycleBinSelection())
+        {
+            GlobalStatus = LocalizationService.Get("Status_TrashActionUnsupported");
+            return;
+        }
+
         var paths = GetSelectedPaths();
         if (paths.Count == 0)
         {
@@ -1002,7 +1020,7 @@ public partial class MainViewModel : ObservableObject
         }
 
         var destination = destinationDirectory
-            ?? (ActiveTab.CurrentPath == PathConstants.ThisPc ? null : ActiveTab.CurrentPath);
+            ?? (PathConstants.IsVirtualPath(ActiveTab.CurrentPath) ? null : ActiveTab.CurrentPath);
 
         if (destination is null || !Directory.Exists(destination))
         {
@@ -1035,6 +1053,7 @@ public partial class MainViewModel : ObservableObject
         string destinationDirectory)
     {
         if (ActiveTab is null ||
+            IsInRecycleBin ||
             sourcePaths.Count == 0 ||
             !Directory.Exists(destinationDirectory))
         {
@@ -1056,6 +1075,12 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private async Task DeleteSelectionAsync()
     {
+        if (IsInRecycleBin || HasRecycleBinSelection())
+        {
+            await DeleteRecycleBinPermanentlyAsync();
+            return;
+        }
+
         var paths = GetSelectedPaths();
         if (paths.Count == 0)
         {
@@ -1079,8 +1104,64 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private async Task RestoreRecycleBinSelectionAsync()
+    {
+        var paths = GetSelectedPaths();
+        if (paths.Count == 0 || !IsInRecycleBin)
+        {
+            return;
+        }
+
+        try
+        {
+            await Task.Run(() => _fileSystemService.RestoreRecycleBinItems(paths));
+            if (ActiveTab is not null)
+            {
+                await ActiveTab.RefreshAsync();
+            }
+
+            GlobalStatus = LocalizationService.Get("Status_ItemsRestored", paths.Count);
+        }
+        catch (Exception ex)
+        {
+            GlobalStatus = ex.Message;
+        }
+    }
+
+    [RelayCommand]
+    private async Task DeleteRecycleBinPermanentlyAsync()
+    {
+        var paths = GetSelectedPaths();
+        if (paths.Count == 0 || !IsInRecycleBin)
+        {
+            return;
+        }
+
+        try
+        {
+            await Task.Run(() => _fileSystemService.DeleteRecycleBinItemsPermanently(paths));
+            if (ActiveTab is not null)
+            {
+                await ActiveTab.RefreshAsync();
+            }
+
+            GlobalStatus = LocalizationService.Get("Status_ItemsPermanentlyDeleted", paths.Count);
+        }
+        catch (Exception ex)
+        {
+            GlobalStatus = ex.Message;
+        }
+    }
+
+    [RelayCommand]
     private async Task RenameSelectionAsync()
     {
+        if (IsInRecycleBin || HasRecycleBinSelection())
+        {
+            GlobalStatus = LocalizationService.Get("Status_TrashActionUnsupported");
+            return;
+        }
+
         if (ActiveTab?.SelectedItems.Count != 1 || ActiveTab.SelectedItems[0] is not { } entry)
         {
             GlobalStatus = LocalizationService.Get("Status_RenameSingleSelect");
@@ -1112,6 +1193,14 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void CopyPath(FileSystemEntry? entry)
     {
+        if (IsInRecycleBin ||
+            entry?.IsRecycleBinItem == true ||
+            HasRecycleBinSelection())
+        {
+            GlobalStatus = LocalizationService.Get("Status_TrashActionUnsupported");
+            return;
+        }
+
         var paths = entry is not null
             ? [entry.FullPath]
             : GetSelectedPaths();
@@ -1187,6 +1276,12 @@ public partial class MainViewModel : ObservableObject
             return;
         }
 
+        if (IsInRecycleBin || selected.Any(item => item.IsRecycleBinItem))
+        {
+            GlobalStatus = LocalizationService.Get("Status_TrashActionUnsupported");
+            return;
+        }
+
         var destinationDirectory = Path.GetDirectoryName(selected[0].FullPath);
         if (string.IsNullOrEmpty(destinationDirectory))
         {
@@ -1213,19 +1308,25 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task ExtractZipAsync(FileSystemEntry? entry)
+    private async Task ExtractArchiveAsync(FileSystemEntry? entry)
     {
         if (entry is null || entry.IsDirectory ||
-            !string.Equals(entry.Extension, ".zip", StringComparison.OrdinalIgnoreCase) ||
+            !FileSystemService.IsExtractableArchive(entry.Extension) ||
             ActiveTab is not { } tab)
         {
+            return;
+        }
+
+        if (IsInRecycleBin || entry.IsRecycleBinItem)
+        {
+            GlobalStatus = LocalizationService.Get("Status_TrashActionUnsupported");
             return;
         }
 
         try
         {
             GlobalStatus = LocalizationService.Get("Status_Extracting");
-            await Task.Run(() => _fileSystemService.ExtractZip(entry.FullPath));
+            await Task.Run(() => _fileSystemService.ExtractArchive(entry.FullPath));
             await tab.RefreshAsync();
             GlobalStatus = LocalizationService.Get("Status_Extracted");
         }
@@ -1244,6 +1345,12 @@ public partial class MainViewModel : ObservableObject
 
         if (folders.Count == 0)
         {
+            return;
+        }
+
+        if (IsInRecycleBin || folders.Any(folder => folder.IsRecycleBinItem))
+        {
+            GlobalStatus = LocalizationService.Get("Status_TrashActionUnsupported");
             return;
         }
 
@@ -1272,6 +1379,12 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void OpenWithCode(FileSystemEntry? entry)
     {
+        if (IsInRecycleBin || entry?.IsRecycleBinItem == true || HasRecycleBinSelection())
+        {
+            GlobalStatus = LocalizationService.Get("Status_TrashActionUnsupported");
+            return;
+        }
+
         var folders = entry is not null && entry.IsDirectory
             ? [entry.FullPath]
             : ActiveTab?.SelectedItems.Where(i => i.IsDirectory).Select(i => i.FullPath).ToList() ?? [];
@@ -1306,6 +1419,12 @@ public partial class MainViewModel : ObservableObject
             return;
         }
 
+        if (IsInRecycleBin || entry.IsRecycleBinItem)
+        {
+            GlobalStatus = LocalizationService.Get("Status_TrashActionUnsupported");
+            return;
+        }
+
         try
         {
             _shellService.OpenWithNotepadPlusPlus(entry.FullPath);
@@ -1320,6 +1439,12 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void OpenInTerminal(FileSystemEntry? entry)
     {
+        if (IsInRecycleBin || entry?.IsRecycleBinItem == true || HasRecycleBinSelection())
+        {
+            GlobalStatus = LocalizationService.Get("Status_TrashActionUnsupported");
+            return;
+        }
+
         var folders = entry is not null && entry.IsDirectory
             ? [entry.FullPath]
             : GetCurrentFolderPaths();
@@ -1350,7 +1475,7 @@ public partial class MainViewModel : ObservableObject
     public FileSystemEntry? GetCurrentFolderEntry()
     {
         var path = ActiveTab?.CurrentPath;
-        if (path is null || path == PathConstants.ThisPc || !Directory.Exists(path))
+        if (path is null || PathConstants.IsVirtualPath(path) || !Directory.Exists(path))
         {
             return null;
         }
@@ -1373,7 +1498,8 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void RunAsAdmin(FileSystemEntry? entry)
     {
-        if (entry is null || entry.IsDirectory || !_shellService.CanRunAsAdmin(entry.FullPath))
+        if (entry is null || entry.IsDirectory || entry.IsRecycleBinItem || IsInRecycleBin ||
+            !_shellService.CanRunAsAdmin(entry.FullPath))
         {
             return;
         }
@@ -1396,7 +1522,7 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void OpenWithDialog(FileSystemEntry? entry)
     {
-        if (entry is null || entry.IsDirectory)
+        if (entry is null || entry.IsDirectory || entry.IsRecycleBinItem || IsInRecycleBin)
         {
             return;
         }
@@ -1433,6 +1559,11 @@ public partial class MainViewModel : ObservableObject
             SaveSession();
         }
     }
+
+    private bool IsInRecycleBin => ActiveTab?.CurrentPath == PathConstants.RecycleBin;
+
+    private bool HasRecycleBinSelection() =>
+        ActiveTab?.SelectedItems.Any(item => item.IsRecycleBinItem) == true;
 
     private List<string> GetSelectedPaths()
     {

@@ -1,9 +1,14 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using MiniExplorer.Helpers;
 using MiniExplorer.Localization;
 using MiniExplorer.Models;
+using SharpCompress.Archives;
+using SharpCompress.Archives.Rar;
+using SharpCompress.Common;
+using SharpCompress.Readers;
 using VB = Microsoft.VisualBasic.FileIO;
 
 namespace MiniExplorer.Services;
@@ -45,6 +50,13 @@ public sealed class FileSystemService
         if (path == PathConstants.ThisPc)
         {
             return await Task.Run(() => GetDrives(), cancellationToken);
+        }
+
+        if (path == PathConstants.RecycleBin)
+        {
+            return await Task.Run(
+                () => ApplyFilterAndSorting(GetRecycleBinItems(), filter, sortField, sortAscending),
+                cancellationToken);
         }
 
         if (!bypassCache && _directoryCache?.TryGet(path, out var cached) == true)
@@ -131,6 +143,7 @@ public sealed class FileSystemService
         FullPath = entry.FullPath,
         Name = entry.Name,
         IsDirectory = entry.IsDirectory,
+        IsRecycleBinItem = entry.IsRecycleBinItem,
         Size = entry.Size,
         Modified = entry.Modified,
         Extension = entry.Extension
@@ -377,11 +390,21 @@ public sealed class FileSystemService
         }
     }
 
-    public string ExtractZip(string archivePath)
+    public static bool IsExtractableArchive(string? extension) =>
+        string.Equals(extension, ".zip", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(extension, ".rar", StringComparison.OrdinalIgnoreCase);
+
+    public string ExtractArchive(string archivePath)
     {
         if (!File.Exists(archivePath))
         {
             throw new FileNotFoundException(LocalizationService.Get("Error_LocationNotFound"), archivePath);
+        }
+
+        var extension = Path.GetExtension(archivePath);
+        if (!IsExtractableArchive(extension))
+        {
+            throw new NotSupportedException(LocalizationService.Get("Error_ArchiveFormatNotSupported"));
         }
 
         var destinationDirectory = Path.GetDirectoryName(archivePath)
@@ -395,7 +418,15 @@ public sealed class FileSystemService
 
         try
         {
-            ZipFile.ExtractToDirectory(archivePath, extractionPath, overwriteFiles: false);
+            if (string.Equals(extension, ".rar", StringComparison.OrdinalIgnoreCase))
+            {
+                ExtractRarToDirectory(archivePath, extractionPath);
+            }
+            else
+            {
+                ZipFile.ExtractToDirectory(archivePath, extractionPath, overwriteFiles: false);
+            }
+
             return extractionPath;
         }
         catch
@@ -406,6 +437,20 @@ public sealed class FileSystemService
         }
     }
 
+    private static void ExtractRarToDirectory(string archivePath, string extractionPath)
+    {
+        Directory.CreateDirectory(extractionPath);
+
+        using var archive = RarArchive.OpenArchive(archivePath, ReaderOptions.ForFilePath);
+        archive.WriteToDirectory(
+            extractionPath,
+            new ExtractionOptions
+            {
+                ExtractFullPath = true,
+                Overwrite = false
+            });
+    }
+
     public string? GetParentPath(string path)
     {
         if (path == PathConstants.ThisPc)
@@ -413,8 +458,152 @@ public sealed class FileSystemService
             return null;
         }
 
+        if (path == PathConstants.RecycleBin)
+        {
+            return PathConstants.ThisPc;
+        }
+
         var parent = Path.GetDirectoryName(path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
         return string.IsNullOrEmpty(parent) ? PathConstants.ThisPc : parent;
+    }
+
+    public IReadOnlyList<FileSystemEntry> GetRecycleBinItems()
+    {
+        var entries = new List<FileSystemEntry>();
+
+        try
+        {
+            var shellType = Type.GetTypeFromProgID("Shell.Application");
+            if (shellType is null)
+            {
+                return entries;
+            }
+
+            dynamic shell = Activator.CreateInstance(shellType)
+                ?? throw new InvalidOperationException();
+            // 10 = ssfBITBUCKET (Recycle Bin)
+            dynamic? folder = shell.NameSpace(10);
+            if (folder is null)
+            {
+                return entries;
+            }
+
+            foreach (var item in folder.Items())
+            {
+                string? name = item.Name;
+                string? itemPath = item.Path;
+                if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(itemPath))
+                {
+                    continue;
+                }
+
+                bool isDirectory = item.IsFolder == true;
+                long? size = null;
+                DateTime? modified = null;
+
+                try
+                {
+                    if (!isDirectory)
+                    {
+                        var sizeText = (string?)folder.GetDetailsOf(item, 3);
+                        if (!string.IsNullOrWhiteSpace(sizeText) &&
+                            long.TryParse(
+                                sizeText.Replace(" ", string.Empty),
+                                NumberStyles.Integer,
+                                CultureInfo.InvariantCulture,
+                                out long parsedSize))
+                        {
+                            size = parsedSize;
+                        }
+                    }
+                }
+                catch
+                {
+                    // Size detail is optional.
+                }
+
+                try
+                {
+                    var dateText = (string?)folder.GetDetailsOf(item, 2);
+                    if (!string.IsNullOrWhiteSpace(dateText) &&
+                        DateTime.TryParse(dateText, CultureInfo.CurrentCulture, DateTimeStyles.None, out DateTime deleted))
+                    {
+                        modified = deleted;
+                    }
+                }
+                catch
+                {
+                    // Date deleted is optional.
+                }
+
+                entries.Add(new FileSystemEntry
+                {
+                    FullPath = itemPath,
+                    Name = name,
+                    IsDirectory = isDirectory,
+                    IsRecycleBinItem = true,
+                    Extension = isDirectory ? string.Empty : Path.GetExtension(name),
+                    Size = size,
+                    Modified = modified
+                });
+            }
+        }
+        catch
+        {
+            // Recycle Bin may be unavailable; return whatever we collected.
+        }
+
+        return entries;
+    }
+
+    public void RestoreRecycleBinItems(IEnumerable<string> paths) =>
+        InvokeRecycleBinVerb(paths, "undelete");
+
+    public void DeleteRecycleBinItemsPermanently(IEnumerable<string> paths) =>
+        InvokeRecycleBinVerb(paths, "delete");
+
+    private static void InvokeRecycleBinVerb(IEnumerable<string> paths, string verb)
+    {
+        var targets = paths
+            .Where(path => !string.IsNullOrWhiteSpace(path))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (targets.Count == 0)
+        {
+            return;
+        }
+
+        var shellType = Type.GetTypeFromProgID("Shell.Application")
+            ?? throw new InvalidOperationException(LocalizationService.Get("Error_RecycleBinUnavailable"));
+
+        dynamic shell = Activator.CreateInstance(shellType)
+            ?? throw new InvalidOperationException(LocalizationService.Get("Error_RecycleBinUnavailable"));
+        dynamic? folder = shell.NameSpace(10);
+        if (folder is null)
+        {
+            throw new InvalidOperationException(LocalizationService.Get("Error_RecycleBinUnavailable"));
+        }
+
+        var remaining = new HashSet<string>(targets, StringComparer.OrdinalIgnoreCase);
+        foreach (var item in folder.Items())
+        {
+            string? itemPath = item.Path;
+            if (itemPath is null || !remaining.Contains(itemPath))
+            {
+                continue;
+            }
+
+            item.InvokeVerb(verb);
+            remaining.Remove(itemPath);
+            if (remaining.Count == 0)
+            {
+                break;
+            }
+        }
+
+        if (remaining.Count > 0)
+        {
+            throw new InvalidOperationException(LocalizationService.Get("Error_RecycleBinItemNotFound"));
+        }
     }
 
     private static bool MatchesFilter(string name, string? filter)

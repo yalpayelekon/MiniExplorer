@@ -19,8 +19,7 @@ public sealed class DirectoryCacheService
 
     public bool IsCacheable(string path)
     {
-        // Cache all directories except ThisPC and root paths
-        if (string.IsNullOrWhiteSpace(path) || path == PathConstants.ThisPc)
+        if (string.IsNullOrWhiteSpace(path) || PathConstants.IsVirtualPath(path))
         {
             return false;
         }

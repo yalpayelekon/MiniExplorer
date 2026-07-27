@@ -35,6 +35,13 @@ public partial class SidebarViewModel : ObservableObject
         {
             Items.Add(new SidebarItem { Label = LocalizationService.Get("Sidebar_Pictures"), Path = picturesPath });
         }
+
+        Items.Add(new SidebarItem
+        {
+            Label = LocalizationService.Get("Sidebar_TrashBin"),
+            Path = PathConstants.RecycleBin
+        });
+
         Items.Add(new SidebarItem { Label = LocalizationService.Get("Sidebar_QuickAccess"), Path = string.Empty, IsSectionHeader = true });
 
         foreach (var path in _quickAccessService.GetPinnedPaths())

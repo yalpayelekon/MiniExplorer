@@ -99,7 +99,7 @@ public static class FileDragDropHelper
         {
             var target = getEntryUnderMouse(listView, e.GetPosition(listView));
             var paths = GetInternalDragPaths(e.Data);
-            e.Effects = target is { IsDirectory: true } &&
+            e.Effects = target is { IsDirectory: true, IsRecycleBinItem: false } &&
                         paths is not null &&
                         CanMoveToFolder(paths, target.FullPath)
                 ? DragDropEffects.Move
@@ -113,7 +113,7 @@ public static class FileDragDropHelper
             var paths = GetInternalDragPaths(e.Data);
             e.Handled = true;
 
-            if (target is not { IsDirectory: true } ||
+            if (target is not { IsDirectory: true, IsRecycleBinItem: false } ||
                 paths is null ||
                 !CanMoveToFolder(paths, target.FullPath))
             {
@@ -171,7 +171,7 @@ public static class FileDragDropHelper
 
     private static List<string>? ResolveDragPaths(FileSystemEntry? origin, IReadOnlyList<string> selectedPaths)
     {
-        if (origin is null)
+        if (origin is null || origin.IsRecycleBinItem)
         {
             return null;
         }

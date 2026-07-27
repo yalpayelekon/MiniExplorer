@@ -52,6 +52,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Common_Ready" xml:space="preserve"><value>Hazır</value></data>
   <data name="Common_ThisPc" xml:space="preserve"><value>Bu bilgisayar</value></data>
+  <data name="Common_TrashBin" xml:space="preserve"><value>Çöp Kutusu</value></data>
   <data name="Common_Loading" xml:space="preserve"><value>Yükleniyor...</value></data>
   <data name="Common_Close" xml:space="preserve"><value>Kapat</value></data>
   <data name="Common_OK" xml:space="preserve"><value>Tamam</value></data>
@@ -97,6 +98,7 @@
   <data name="Sidebar_Downloads" xml:space="preserve"><value>İndirilenler</value></data>
   <data name="Sidebar_Documents" xml:space="preserve"><value>Belgeler</value></data>
   <data name="Sidebar_Pictures" xml:space="preserve"><value>Resimler</value></data>
+  <data name="Sidebar_TrashBin" xml:space="preserve"><value>Çöp Kutusu</value></data>
   <data name="Sidebar_QuickAccess" xml:space="preserve"><value>Hızlı erişim</value></data>
   <data name="Sidebar_ThisPc" xml:space="preserve"><value>Bu bilgisayar</value></data>
   <data name="Toolbar_NewTab" xml:space="preserve"><value>Yeni sekme (Ctrl+T)</value></data>
@@ -136,6 +138,10 @@
   <data name="Menu_Rename" xml:space="preserve"><value>Yeniden adlandır</value></data>
   <data name="Menu_Delete" xml:space="preserve"><value>Sil</value></data>
   <data name="Menu_DeleteItems" xml:space="preserve"><value>{0} öğeyi sil</value></data>
+  <data name="Menu_Restore" xml:space="preserve"><value>Geri yükle</value></data>
+  <data name="Menu_RestoreItems" xml:space="preserve"><value>{0} öğeyi geri yükle</value></data>
+  <data name="Menu_DeletePermanently" xml:space="preserve"><value>Kalıcı olarak sil</value></data>
+  <data name="Menu_DeleteItemsPermanently" xml:space="preserve"><value>{0} öğeyi kalıcı olarak sil</value></data>
   <data name="Menu_Refresh" xml:space="preserve"><value>Yenile</value></data>
   <data name="Menu_Unpin" xml:space="preserve"><value>Sabitlemeyi kaldır</value></data>
   <data name="Menu_EditNotepad" xml:space="preserve"><value>Notepad++ ile düzenle</value></data>
@@ -169,6 +175,10 @@
   <data name="Status_MoveComplete" xml:space="preserve"><value>Taşıma tamamlandı.</value></data>
   <data name="Status_PasteComplete" xml:space="preserve"><value>Yapıştırma tamamlandı.</value></data>
   <data name="Status_ItemsDeleted" xml:space="preserve"><value>{0} öğe geri dönüşüm kutusuna gönderildi.</value></data>
+  <data name="Status_ItemsRestored" xml:space="preserve"><value>{0} öğe geri yüklendi.</value></data>
+  <data name="Status_ItemsPermanentlyDeleted" xml:space="preserve"><value>{0} öğe kalıcı olarak silindi.</value></data>
+  <data name="Status_TrashActionUnsupported" xml:space="preserve"><value>Bu işlem Çöp Kutusu'nda kullanılamaz.</value></data>
+  <data name="Status_TrashOpenUnsupported" xml:space="preserve"><value>Öğeyi açmadan önce geri yükleyin.</value></data>
   <data name="Status_RenameSingleSelect" xml:space="preserve"><value>Yeniden adlandırma için tek bir öğe seçin.</value></data>
   <data name="Status_Renamed" xml:space="preserve"><value>Yeniden adlandırıldı.</value></data>
   <data name="Status_PathCopied" xml:space="preserve"><value>Yol panoya kopyalandı.</value></data>
@@ -177,8 +187,8 @@
   <data name="Status_NamesCopied" xml:space="preserve"><value>{0} ad panoya kopyalandı.</value></data>
   <data name="Status_Compressing" xml:space="preserve"><value>ZIP arşivi oluşturuluyor...</value></data>
   <data name="Status_Compressed" xml:space="preserve"><value>ZIP arşivi oluşturuldu.</value></data>
-  <data name="Status_Extracting" xml:space="preserve"><value>ZIP arşivi çıkarılıyor...</value></data>
-  <data name="Status_Extracted" xml:space="preserve"><value>ZIP arşivi çıkarıldı.</value></data>
+  <data name="Status_Extracting" xml:space="preserve"><value>Arşiv çıkarılıyor...</value></data>
+  <data name="Status_Extracted" xml:space="preserve"><value>Arşiv çıkarıldı.</value></data>
   <data name="Status_Pinned" xml:space="preserve"><value>Hızlı erişime sabitlendi.</value></data>
   <data name="Status_FoldersPinned" xml:space="preserve"><value>{0} klasör hızlı erişime sabitlendi.</value></data>
   <data name="Status_Unpinned" xml:space="preserve"><value>Sabitleme kaldırıldı.</value></data>
@@ -208,5 +218,8 @@
   <data name="Error_VSCodeNotFound" xml:space="preserve"><value>VS Code veya Cursor bulunamadı.</value></data>
   <data name="Error_NotepadNotFound" xml:space="preserve"><value>Notepad++ bulunamadı.</value></data>
   <data name="Error_ZipLinksNotSupported" xml:space="preserve"><value>Sembolik bağlantılar ve bağlantı noktaları ZIP arşivine eklenemez.</value></data>
+  <data name="Error_ArchiveFormatNotSupported" xml:space="preserve"><value>Bu arşiv biçimi çıkarma için desteklenmiyor.</value></data>
+  <data name="Error_RecycleBinUnavailable" xml:space="preserve"><value>Çöp Kutusu kullanılamıyor.</value></data>
+  <data name="Error_RecycleBinItemNotFound" xml:space="preserve"><value>Bir veya daha fazla Çöp Kutusu öğesi bulunamadı.</value></data>
   <data name="Archive_DefaultName" xml:space="preserve"><value>Arşiv</value></data>
 </root>

@@ -10,6 +10,7 @@ public sealed class FileSystemEntry : INotifyPropertyChanged
     public required string FullPath { get; init; }
     public required string Name { get; init; }
     public bool IsDirectory { get; init; }
+    public bool IsRecycleBinItem { get; init; }
     public long? Size { get; init; }
     public DateTime? Modified { get; init; }
     public string Extension { get; init; } = string.Empty;

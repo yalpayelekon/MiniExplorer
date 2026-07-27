@@ -12,7 +12,6 @@ namespace MiniExplorer.ViewModels;
 
 public partial class TabViewModel : ObservableObject
 {
-    private static string ThisPcLabel => LocalizationService.Get("Common_ThisPc");
     private static readonly TimeSpan WatchDebounceDelay = TimeSpan.FromMilliseconds(350);
     private static readonly TimeSpan FilterDebounceDelay = TimeSpan.FromMilliseconds(200);
     private const int TileIconWorkerCount = 3;
@@ -57,7 +56,7 @@ public partial class TabViewModel : ObservableObject
         _thumbnailService = thumbnailService;
         _directoryCacheService = directoryCacheService;
         CurrentPath = initialPath;
-        AddressText = initialPath == PathConstants.ThisPc ? ThisPcLabel : initialPath;
+        AddressText = LocalizationService.GetPathDisplayName(initialPath);
         _ = LoadAsync();
     }
 
@@ -117,8 +116,8 @@ public partial class TabViewModel : ObservableObject
         _ => LocalizationService.Get("Status_ItemsSelected", SelectedItems.Count)
     };
 
-    public string Title => CurrentPath == PathConstants.ThisPc
-        ? ThisPcLabel
+    public string Title => PathConstants.IsVirtualPath(CurrentPath)
+        ? LocalizationService.GetPathDisplayName(CurrentPath)
         : Path.GetFileName(CurrentPath.TrimEnd(Path.DirectorySeparatorChar)) is { Length: > 0 } name
             ? name
             : CurrentPath;
@@ -129,6 +128,11 @@ public partial class TabViewModel : ObservableObject
 
     public async Task NavigateToAsync(string path, bool addToHistory = true)
     {
+        if (PathConstants.IsRecycleBinBackingPath(path))
+        {
+            return;
+        }
+
         var restartWatcher = _watchingRequested;
         StopWatching();
         var watchGeneration = _watchGeneration;
@@ -142,7 +146,7 @@ public partial class TabViewModel : ObservableObject
         }
 
         CurrentPath = path;
-        AddressText = path == PathConstants.ThisPc ? ThisPcLabel : path;
+        AddressText = LocalizationService.GetPathDisplayName(path);
         OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(CanGoUp));
         await LoadAsync();
@@ -165,7 +169,7 @@ public partial class TabViewModel : ObservableObject
         _forwardStack.Push(CurrentPath);
         var previous = _backStack.Pop();
         CurrentPath = previous;
-        AddressText = previous == PathConstants.ThisPc ? ThisPcLabel : previous;
+        AddressText = LocalizationService.GetPathDisplayName(previous);
         OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(CanGoBack));
         OnPropertyChanged(nameof(CanGoForward));
@@ -190,7 +194,7 @@ public partial class TabViewModel : ObservableObject
         _backStack.Push(CurrentPath);
         var next = _forwardStack.Pop();
         CurrentPath = next;
-        AddressText = next == PathConstants.ThisPc ? ThisPcLabel : next;
+        AddressText = LocalizationService.GetPathDisplayName(next);
         OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(CanGoBack));
         OnPropertyChanged(nameof(CanGoForward));
@@ -515,7 +519,7 @@ public partial class TabViewModel : ObservableObject
             DisposeWatcher();
 
             if (!_watchingRequested ||
-                CurrentPath == PathConstants.ThisPc ||
+                PathConstants.IsVirtualPath(CurrentPath) ||
                 !Directory.Exists(CurrentPath))
             {
                 return;
@@ -1076,9 +1080,9 @@ public partial class TabViewModel : ObservableObject
 
     public void RefreshLocalization()
     {
-        if (CurrentPath == PathConstants.ThisPc)
+        if (PathConstants.IsVirtualPath(CurrentPath))
         {
-            AddressText = ThisPcLabel;
+            AddressText = LocalizationService.GetPathDisplayName(CurrentPath);
             _ = LoadAsync(showLoading: false, restoreSelection: true);
         }
 

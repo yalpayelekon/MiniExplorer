@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Resources;
+using MiniExplorer.Helpers;
 using MiniExplorer.Models;
 
 namespace MiniExplorer.Services;
@@ -45,4 +46,39 @@ public sealed class LocalizationService
             || string.Equals(text, ResourceManager.GetString("Common_ThisPc", new CultureInfo("tr")), StringComparison.OrdinalIgnoreCase)
             || string.Equals(text, ResourceManager.GetString("Common_ThisPc", new CultureInfo("en")), StringComparison.OrdinalIgnoreCase);
     }
+
+    public static bool IsTrashBinDisplay(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return false;
+        }
+
+        return string.Equals(text, Get("Common_TrashBin"), StringComparison.OrdinalIgnoreCase)
+            || string.Equals(text, ResourceManager.GetString("Common_TrashBin", new CultureInfo("tr")), StringComparison.OrdinalIgnoreCase)
+            || string.Equals(text, ResourceManager.GetString("Common_TrashBin", new CultureInfo("en")), StringComparison.OrdinalIgnoreCase);
+    }
+
+    public static string? TryResolveVirtualPath(string text)
+    {
+        if (IsThisPcDisplay(text))
+        {
+            return PathConstants.ThisPc;
+        }
+
+        if (IsTrashBinDisplay(text))
+        {
+            return PathConstants.RecycleBin;
+        }
+
+        return null;
+    }
+
+    public static string GetPathDisplayName(string path) =>
+        path switch
+        {
+            PathConstants.ThisPc => Get("Common_ThisPc"),
+            PathConstants.RecycleBin => Get("Common_TrashBin"),
+            _ => path
+        };
 }

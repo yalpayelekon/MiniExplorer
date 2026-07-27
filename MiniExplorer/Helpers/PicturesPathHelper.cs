@@ -36,7 +36,7 @@ public static class PicturesPathHelper
 
     public static bool IsUnderPictures(string path)
     {
-        if (string.IsNullOrWhiteSpace(path) || path == PathConstants.ThisPc)
+        if (string.IsNullOrWhiteSpace(path) || PathConstants.IsVirtualPath(path))
         {
             return false;
         }

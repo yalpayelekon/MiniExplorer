@@ -574,6 +574,18 @@ public partial class MainWindow : Window
         var selected = GetAllSelectedEntries().ToList();
         var targetList = sender as ListView ?? GetActiveFileList();
 
+        if (ViewModel.ActiveTab?.CurrentPath == PathConstants.RecycleBin)
+        {
+            if (selected.Count == 0)
+            {
+                e.Handled = true;
+                return;
+            }
+
+            targetList.ContextMenu = BuildTrashBinContextMenu(selected);
+            return;
+        }
+
         if (selected.Count == 0)
         {
             var currentFolder = ViewModel.GetCurrentFolderEntry();
@@ -662,6 +674,30 @@ public partial class MainWindow : Window
         return menu;
     }
 
+    private ContextMenu BuildTrashBinContextMenu(IReadOnlyList<FileSystemEntry> selected)
+    {
+        var menu = CreateContextMenu();
+
+        var restoreLabel = selected.Count == 1
+            ? LocalizationService.Get("Menu_Restore")
+            : LocalizationService.Get("Menu_RestoreItems", selected.Count);
+        menu.Items.Add(CreateMenuItem(restoreLabel, () => ViewModel.RestoreRecycleBinSelectionCommand.Execute(null)));
+
+        var deleteLabel = selected.Count == 1
+            ? LocalizationService.Get("Menu_DeletePermanently")
+            : LocalizationService.Get("Menu_DeleteItemsPermanently", selected.Count);
+        menu.Items.Add(CreateMenuItem(deleteLabel, () => ViewModel.DeleteRecycleBinPermanentlyCommand.Execute(null)));
+
+        menu.Items.Add(new Separator());
+
+        var copyNameLabel = selected.Count == 1
+            ? LocalizationService.Get("Menu_CopyName")
+            : LocalizationService.Get("Menu_CopyNames", selected.Count);
+        menu.Items.Add(CreateMenuItem(copyNameLabel, () => ViewModel.CopyNameCommand.Execute(null)));
+
+        return menu;
+    }
+
     private ContextMenu BuildFileContextMenu(IReadOnlyList<FileSystemEntry> selected)
     {
         var menu = CreateContextMenu();
@@ -737,10 +773,9 @@ public partial class MainWindow : Window
             : LocalizationService.Get("Menu_CompressItemsToZip", selected.Count);
         menu.Items.Add(CreateMenuItem(compressLabel, () => ViewModel.CompressToZipCommand.Execute(null)));
 
-        if (single is { IsDirectory: false } &&
-            string.Equals(single.Extension, ".zip", StringComparison.OrdinalIgnoreCase))
+        if (single is { IsDirectory: false } && FileSystemService.IsExtractableArchive(single.Extension))
         {
-            menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_ExtractHere"), () => ViewModel.ExtractZipCommand.Execute(single)));
+            menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_ExtractHere"), () => ViewModel.ExtractArchiveCommand.Execute(single)));
         }
 
         menu.Items.Add(new Separator());

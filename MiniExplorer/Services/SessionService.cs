@@ -26,9 +26,14 @@ public sealed class SessionService
 
     public static bool IsValidTabPath(string path)
     {
-        if (path == PathConstants.ThisPc)
+        if (PathConstants.IsVirtualPath(path))
         {
             return true;
+        }
+
+        if (PathConstants.IsRecycleBinBackingPath(path))
+        {
+            return false;
         }
 
         if (Directory.Exists(path))

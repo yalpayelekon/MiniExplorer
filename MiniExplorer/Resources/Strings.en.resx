@@ -52,6 +52,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Common_Ready" xml:space="preserve"><value>Ready</value></data>
   <data name="Common_ThisPc" xml:space="preserve"><value>This PC</value></data>
+  <data name="Common_TrashBin" xml:space="preserve"><value>Trash Bin</value></data>
   <data name="Common_Loading" xml:space="preserve"><value>Loading...</value></data>
   <data name="Common_Close" xml:space="preserve"><value>Close</value></data>
   <data name="Common_OK" xml:space="preserve"><value>OK</value></data>
@@ -97,6 +98,7 @@
   <data name="Sidebar_Downloads" xml:space="preserve"><value>Downloads</value></data>
   <data name="Sidebar_Documents" xml:space="preserve"><value>Documents</value></data>
   <data name="Sidebar_Pictures" xml:space="preserve"><value>Pictures</value></data>
+  <data name="Sidebar_TrashBin" xml:space="preserve"><value>Trash Bin</value></data>
   <data name="Sidebar_QuickAccess" xml:space="preserve"><value>Quick access</value></data>
   <data name="Sidebar_ThisPc" xml:space="preserve"><value>This PC</value></data>
   <data name="Toolbar_NewTab" xml:space="preserve"><value>New tab (Ctrl+T)</value></data>
@@ -136,6 +138,10 @@
   <data name="Menu_Rename" xml:space="preserve"><value>Rename</value></data>
   <data name="Menu_Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="Menu_DeleteItems" xml:space="preserve"><value>Delete {0} items</value></data>
+  <data name="Menu_Restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="Menu_RestoreItems" xml:space="preserve"><value>Restore {0} items</value></data>
+  <data name="Menu_DeletePermanently" xml:space="preserve"><value>Delete permanently</value></data>
+  <data name="Menu_DeleteItemsPermanently" xml:space="preserve"><value>Delete {0} items permanently</value></data>
   <data name="Menu_Refresh" xml:space="preserve"><value>Refresh</value></data>
   <data name="Menu_Unpin" xml:space="preserve"><value>Unpin</value></data>
   <data name="Menu_EditNotepad" xml:space="preserve"><value>Edit with Notepad++</value></data>
@@ -169,6 +175,10 @@
   <data name="Status_MoveComplete" xml:space="preserve"><value>Move completed.</value></data>
   <data name="Status_PasteComplete" xml:space="preserve"><value>Paste completed.</value></data>
   <data name="Status_ItemsDeleted" xml:space="preserve"><value>{0} items sent to the Recycle Bin.</value></data>
+  <data name="Status_ItemsRestored" xml:space="preserve"><value>{0} items restored.</value></data>
+  <data name="Status_ItemsPermanentlyDeleted" xml:space="preserve"><value>{0} items permanently deleted.</value></data>
+  <data name="Status_TrashActionUnsupported" xml:space="preserve"><value>This action is not available in the Trash Bin.</value></data>
+  <data name="Status_TrashOpenUnsupported" xml:space="preserve"><value>Restore the item before opening it.</value></data>
   <data name="Status_RenameSingleSelect" xml:space="preserve"><value>Select a single item to rename.</value></data>
   <data name="Status_Renamed" xml:space="preserve"><value>Renamed.</value></data>
   <data name="Status_PathCopied" xml:space="preserve"><value>Path copied to clipboard.</value></data>
@@ -177,8 +187,8 @@
   <data name="Status_NamesCopied" xml:space="preserve"><value>{0} names copied to clipboard.</value></data>
   <data name="Status_Compressing" xml:space="preserve"><value>Creating ZIP archive...</value></data>
   <data name="Status_Compressed" xml:space="preserve"><value>ZIP archive created.</value></data>
-  <data name="Status_Extracting" xml:space="preserve"><value>Extracting ZIP archive...</value></data>
-  <data name="Status_Extracted" xml:space="preserve"><value>ZIP archive extracted.</value></data>
+  <data name="Status_Extracting" xml:space="preserve"><value>Extracting archive...</value></data>
+  <data name="Status_Extracted" xml:space="preserve"><value>Archive extracted.</value></data>
   <data name="Status_Pinned" xml:space="preserve"><value>Pinned to Quick access.</value></data>
   <data name="Status_FoldersPinned" xml:space="preserve"><value>{0} folders pinned to Quick access.</value></data>
   <data name="Status_Unpinned" xml:space="preserve"><value>Unpinned.</value></data>
@@ -208,5 +218,8 @@
   <data name="Error_VSCodeNotFound" xml:space="preserve"><value>VS Code or Cursor not found.</value></data>
   <data name="Error_NotepadNotFound" xml:space="preserve"><value>Notepad++ not found.</value></data>
   <data name="Error_ZipLinksNotSupported" xml:space="preserve"><value>Symbolic links and junctions cannot be added to a ZIP archive.</value></data>
+  <data name="Error_ArchiveFormatNotSupported" xml:space="preserve"><value>This archive format is not supported for extraction.</value></data>
+  <data name="Error_RecycleBinUnavailable" xml:space="preserve"><value>The Trash Bin is unavailable.</value></data>
+  <data name="Error_RecycleBinItemNotFound" xml:space="preserve"><value>One or more Trash Bin items could not be found.</value></data>
   <data name="Archive_DefaultName" xml:space="preserve"><value>Archive</value></data>
 </root>
