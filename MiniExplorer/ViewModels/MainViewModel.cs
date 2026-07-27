@@ -1073,7 +1073,7 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task DeleteSelectionAsync()
+    private async Task DeleteSelectionAsync(bool permanently = false)
     {
         if (IsInRecycleBin || HasRecycleBinSelection())
         {
@@ -1089,7 +1089,15 @@ public partial class MainViewModel : ObservableObject
 
         try
         {
-            _fileSystemService.DeleteToRecycleBin(paths);
+            if (permanently)
+            {
+                _fileSystemService.DeletePermanently(paths);
+            }
+            else
+            {
+                _fileSystemService.DeleteToRecycleBin(paths);
+            }
+
             if (ActiveTab is not null)
             {
                 await ActiveTab.RefreshAsync();

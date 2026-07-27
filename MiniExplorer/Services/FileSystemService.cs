@@ -307,6 +307,16 @@ public sealed class FileSystemService
 
     public void DeleteToRecycleBin(IEnumerable<string> paths)
     {
+        DeletePaths(paths, VB.RecycleOption.SendToRecycleBin);
+    }
+
+    public void DeletePermanently(IEnumerable<string> paths)
+    {
+        DeletePaths(paths, VB.RecycleOption.DeletePermanently);
+    }
+
+    private static void DeletePaths(IEnumerable<string> paths, VB.RecycleOption recycleOption)
+    {
         foreach (var path in paths)
         {
             if (Directory.Exists(path))
@@ -314,14 +324,14 @@ public sealed class FileSystemService
                 VB.FileSystem.DeleteDirectory(
                     path,
                     VB.UIOption.OnlyErrorDialogs,
-                    VB.RecycleOption.SendToRecycleBin);
+                    recycleOption);
                 continue;
             }
 
             VB.FileSystem.DeleteFile(
                 path,
                 VB.UIOption.OnlyErrorDialogs,
-                VB.RecycleOption.SendToRecycleBin);
+                recycleOption);
         }
     }
 

@@ -384,7 +384,8 @@ public partial class MainWindow : Window
 
         if (e.Key == Key.Delete)
         {
-            ViewModel.DeleteSelectionCommand.Execute(null);
+            var permanently = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift);
+            ViewModel.DeleteSelectionCommand.Execute(permanently);
             e.Handled = true;
         }
         else if (e.Key == Key.F2)

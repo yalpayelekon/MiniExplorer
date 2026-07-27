@@ -50,6 +50,21 @@ public sealed class FileDragDropHelperTests : IDisposable
         Assert.Equal("readme", File.ReadAllText(Path.Combine(destination, "Project", "readme.txt")));
     }
 
+    [Fact]
+    public void DeletePermanently_RemovesFilesAndDirectories()
+    {
+        var sourceFile = Path.Combine(_testDirectory, "notes.txt");
+        var sourceFolder = Path.Combine(_testDirectory, "Project");
+        File.WriteAllText(sourceFile, "notes");
+        Directory.CreateDirectory(sourceFolder);
+        File.WriteAllText(Path.Combine(sourceFolder, "readme.txt"), "readme");
+
+        new FileSystemService().DeletePermanently([sourceFile, sourceFolder]);
+
+        Assert.False(File.Exists(sourceFile));
+        Assert.False(Directory.Exists(sourceFolder));
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_testDirectory))
