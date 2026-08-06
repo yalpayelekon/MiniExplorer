@@ -7,6 +7,9 @@ public static class FilePathHelper
     public static bool IsExtensionlessFile(string path) =>
         string.IsNullOrEmpty(Path.GetExtension(path));
 
+    public static bool IsJsonFile(string path) =>
+        Path.GetExtension(path).Equals(".json", StringComparison.OrdinalIgnoreCase);
+
     public static string NormalizeDirectoryPath(string path) =>
         Path.GetFullPath(path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
 

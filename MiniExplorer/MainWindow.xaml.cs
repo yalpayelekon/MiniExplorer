@@ -751,7 +751,28 @@ public partial class MainWindow : Window
                 menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_RunAsAdmin"), () => ViewModel.RunAsAdminCommand.Execute(single)));
             }
 
-            menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_OpenWith"), () => ViewModel.OpenWithDialogCommand.Execute(single)));
+            if (FilePathHelper.IsJsonFile(single.FullPath))
+            {
+                var openWithJson = new MenuItem
+                {
+                    Header = LocalizationService.Get("Menu_OpenWith"),
+                    Style = (Style)Application.Current.FindResource(typeof(MenuItem))
+                };
+                openWithJson.Items.Add(CreateMenuItem(LocalizationService.Get("Dialog_OpenJsonBrowser"),
+                    () => ViewModel.OpenJsonInBrowserCommand.Execute(single)));
+                openWithJson.Items.Add(CreateMenuItem(LocalizationService.Get("Dialog_OpenJsonNotepad"),
+                    () => ViewModel.OpenJsonInNotepadCommand.Execute(single)));
+                openWithJson.Items.Add(CreateMenuItem(LocalizationService.Get("Dialog_OpenJsonVsCode"),
+                    () => ViewModel.OpenJsonInVsCodeCommand.Execute(single)));
+                openWithJson.Items.Add(new Separator());
+                openWithJson.Items.Add(CreateMenuItem(LocalizationService.Get("Dialog_OpenWithOther"),
+                    () => ViewModel.ShowSystemOpenWithDialogCommand.Execute(single)));
+                menu.Items.Add(openWithJson);
+            }
+            else
+            {
+                menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_OpenWith"), () => ViewModel.OpenWithDialogCommand.Execute(single)));
+            }
         }
 
         if (menu.Items.Count > 0)

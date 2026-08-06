@@ -1,0 +1,39 @@
+<Window x:Class="MiniExplorer.Views.OpenJsonDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:MiniExplorer.Localization"
+        Title="{Binding Source={x:Static loc:LocalizationNotifier.Instance}, Path=Revision, Converter={StaticResource Loc}, ConverterParameter=Dialog_OpenJsonTitle}"
+        Height="280"
+        Width="420"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{DynamicResource Brush.Background}">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <TextBlock x:Name="PromptBlock"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource Brush.Foreground}"
+                   Margin="0,0,0,12"/>
+        <StackPanel Grid.Row="1">
+            <Button Height="36" Margin="0,0,0,8" Click="Browser_Click"
+                    HorizontalContentAlignment="Left" Padding="12,0"
+                    Content="{Binding Source={x:Static loc:LocalizationNotifier.Instance}, Path=Revision, Converter={StaticResource Loc}, ConverterParameter=Dialog_OpenJsonBrowser}"/>
+            <Button Height="36" Margin="0,0,0,8" Click="Notepad_Click"
+                    HorizontalContentAlignment="Left" Padding="12,0"
+                    Content="{Binding Source={x:Static loc:LocalizationNotifier.Instance}, Path=Revision, Converter={StaticResource Loc}, ConverterParameter=Dialog_OpenJsonNotepad}"/>
+            <Button Height="36" Margin="0,0,0,8" Click="VsCode_Click"
+                    HorizontalContentAlignment="Left" Padding="12,0"
+                    Content="{Binding Source={x:Static loc:LocalizationNotifier.Instance}, Path=Revision, Converter={StaticResource Loc}, ConverterParameter=Dialog_OpenJsonVsCode}"/>
+        </StackPanel>
+        <Button Grid.Row="2"
+                Width="90"
+                HorizontalAlignment="Right"
+                IsCancel="True"
+                Click="Cancel_Click"
+                Content="{Binding Source={x:Static loc:LocalizationNotifier.Instance}, Path=Revision, Converter={StaticResource Loc}, ConverterParameter=Common_Cancel}"/>
+    </Grid>
+</Window>

@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -259,6 +260,103 @@ public sealed class ShellService
         }
 
         throw new InvalidOperationException(LocalizationService.Get("Error_NotepadNotFound"));
+    }
+
+    public void OpenWithNotepad(string path)
+    {
+        Process.Start(new ProcessStartInfo
+        {
+            FileName = "notepad.exe",
+            Arguments = $"\"{path}\"",
+            UseShellExecute = true
+        });
+    }
+
+    public void OpenInDefaultBrowser(string path)
+    {
+        var fileUri = new Uri(Path.GetFullPath(path)).AbsoluteUri;
+        if (TryLaunchRegisteredHttpCommand(fileUri))
+        {
+            return;
+        }
+
+        throw new InvalidOperationException(LocalizationService.Get("Error_BrowserNotFound"));
+    }
+
+    private static bool TryLaunchRegisteredHttpCommand(string argument)
+    {
+        var commandTemplate = TryGetDefaultHttpOpenCommand();
+        if (string.IsNullOrWhiteSpace(commandTemplate))
+        {
+            return false;
+        }
+
+        try
+        {
+            var expanded = ExpandShellPlaceholders(commandTemplate, argument);
+            var executable = ExtractExecutable(expanded);
+            if (string.IsNullOrWhiteSpace(executable))
+            {
+                return false;
+            }
+
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = executable,
+                Arguments = GetCommandArguments(expanded),
+                UseShellExecute = true
+            });
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static string? TryGetDefaultHttpOpenCommand()
+    {
+        using var userChoice = Registry.CurrentUser.OpenSubKey(
+            @"Software\Microsoft\Windows\Shell\Associations\UrlAssociations\http\UserChoice");
+        var progId = userChoice?.GetValue("ProgId") as string;
+        if (string.IsNullOrWhiteSpace(progId))
+        {
+            return null;
+        }
+
+        using var commandKey = Registry.ClassesRoot.OpenSubKey($@"{progId}\shell\open\command");
+        return commandKey?.GetValue(null) as string;
+    }
+
+    private static string ExpandShellPlaceholders(string commandTemplate, string argument)
+    {
+        var hasPlaceholder =
+            commandTemplate.Contains("%1", StringComparison.OrdinalIgnoreCase) ||
+            commandTemplate.Contains("%L", StringComparison.OrdinalIgnoreCase);
+
+        if (!hasPlaceholder)
+        {
+            return $"{commandTemplate.TrimEnd()} \"{argument}\"";
+        }
+
+        var result = Regex.Replace(commandTemplate, "\"%1\"", $"\"{argument}\"", RegexOptions.IgnoreCase);
+        result = Regex.Replace(result, "\"%L\"", $"\"{argument}\"", RegexOptions.IgnoreCase);
+        result = Regex.Replace(result, "%1", argument, RegexOptions.IgnoreCase);
+        result = Regex.Replace(result, "%L", argument, RegexOptions.IgnoreCase);
+        return result;
+    }
+
+    private static string GetCommandArguments(string command)
+    {
+        command = command.Trim();
+        if (command.StartsWith('"'))
+        {
+            var endQuote = command.IndexOf('"', 1);
+            return endQuote > 0 ? command[(endQuote + 1)..].TrimStart() : string.Empty;
+        }
+
+        var spaceIndex = command.IndexOf(' ');
+        return spaceIndex > 0 ? command[(spaceIndex + 1)..].TrimStart() : string.Empty;
     }
 
     public void RunAsAdmin(string path)

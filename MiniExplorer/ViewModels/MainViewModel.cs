@@ -944,6 +944,10 @@ public partial class MainViewModel : ObservableObject
                 _shellService.OpenWithNotepadPlusPlus(entry.FullPath);
                 UpdateActiveTabStatus();
             }
+            else if (FilePathHelper.IsJsonFile(entry.FullPath))
+            {
+                OpenJsonWithChoice(entry);
+            }
             else
             {
                 _shellService.OpenDefault(entry.FullPath);
@@ -1445,6 +1449,73 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void OpenJsonInBrowser(FileSystemEntry? entry) =>
+        OpenJsonWithOption(entry, JsonOpenOption.Browser);
+
+    [RelayCommand]
+    private void OpenJsonInNotepad(FileSystemEntry? entry) =>
+        OpenJsonWithOption(entry, JsonOpenOption.Notepad);
+
+    [RelayCommand]
+    private void OpenJsonInVsCode(FileSystemEntry? entry) =>
+        OpenJsonWithOption(entry, JsonOpenOption.VsCode);
+
+    private void OpenJsonWithChoice(FileSystemEntry entry)
+    {
+        var dialog = new OpenJsonDialog(entry.Name)
+        {
+            Owner = Application.Current.MainWindow
+        };
+
+        if (dialog.ShowDialog() == true && dialog.SelectedOption is { } option)
+        {
+            OpenJsonWithOption(entry, option);
+            return;
+        }
+
+        UpdateActiveTabStatus();
+    }
+
+    private void OpenJsonWithOption(FileSystemEntry? entry, JsonOpenOption option)
+    {
+        if (entry is null || entry.IsDirectory || !FilePathHelper.IsJsonFile(entry.FullPath))
+        {
+            return;
+        }
+
+        if (IsInRecycleBin || entry.IsRecycleBinItem)
+        {
+            GlobalStatus = LocalizationService.Get("Status_TrashActionUnsupported");
+            return;
+        }
+
+        try
+        {
+            switch (option)
+            {
+                case JsonOpenOption.Browser:
+                    _shellService.OpenInDefaultBrowser(entry.FullPath);
+                    GlobalStatus = LocalizationService.Get("Status_OpenedInBrowser");
+                    break;
+                case JsonOpenOption.Notepad:
+                    _shellService.OpenWithNotepad(entry.FullPath);
+                    GlobalStatus = LocalizationService.Get("Status_OpenedWithNotepad");
+                    break;
+                case JsonOpenOption.VsCode:
+                    _shellService.OpenWithCode(entry.FullPath);
+                    GlobalStatus = LocalizationService.Get("Status_OpenedWithCode");
+                    break;
+            }
+
+            UpdateActiveTabStatus();
+        }
+        catch (Exception ex)
+        {
+            GlobalStatus = ex.Message;
+        }
+    }
+
+    [RelayCommand]
     private void OpenInTerminal(FileSystemEntry? entry)
     {
         if (IsInRecycleBin || entry?.IsRecycleBinItem == true || HasRecycleBinSelection())
@@ -1541,6 +1612,24 @@ public partial class MainViewModel : ObservableObject
             Owner = Application.Current.MainWindow
         };
         dialog.ShowDialog();
+    }
+
+    [RelayCommand]
+    private void ShowSystemOpenWithDialog(FileSystemEntry? entry)
+    {
+        if (entry is null || entry.IsDirectory || entry.IsRecycleBinItem || IsInRecycleBin)
+        {
+            return;
+        }
+
+        try
+        {
+            _shellService.ShowOpenWithDialog(entry.FullPath);
+        }
+        catch (Exception ex)
+        {
+            GlobalStatus = ex.Message;
+        }
     }
 
     public void OnSelectionChanged(IReadOnlyList<FileSystemEntry> selected)

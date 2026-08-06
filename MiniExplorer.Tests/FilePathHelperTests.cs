@@ -27,4 +27,14 @@ public class FilePathHelperTests
     {
         Assert.Equal(expected, FilePathHelper.IsInsideDirectory(candidate, directory));
     }
+
+    [Theory]
+    [InlineData(@"C:\data\config.json", true)]
+    [InlineData(@"C:\data\CONFIG.JSON", true)]
+    [InlineData(@"C:\data\readme.txt", false)]
+    [InlineData(@"C:\data\file", false)]
+    public void IsJsonFile_DetectsJsonExtension(string path, bool expected)
+    {
+        Assert.Equal(expected, FilePathHelper.IsJsonFile(path));
+    }
 }

@@ -159,6 +159,11 @@
   <data name="Default_NewFolderName" xml:space="preserve"><value>Yeni Klasör</value></data>
   <data name="Dialog_OpenWithOpen" xml:space="preserve"><value>Aç</value></data>
   <data name="Dialog_OpenWithOther" xml:space="preserve"><value>Başka uygulama...</value></data>
+  <data name="Dialog_OpenJsonTitle" xml:space="preserve"><value>JSON aç</value></data>
+  <data name="Dialog_OpenJsonPrompt" xml:space="preserve"><value>{0} nasıl açılsın?</value></data>
+  <data name="Dialog_OpenJsonBrowser" xml:space="preserve"><value>Varsayılan tarayıcı</value></data>
+  <data name="Dialog_OpenJsonNotepad" xml:space="preserve"><value>Notepad</value></data>
+  <data name="Dialog_OpenJsonVsCode" xml:space="preserve"><value>VS Code</value></data>
   <data name="Status_ItemsSelected" xml:space="preserve"><value>{0} öğe seçildi</value></data>
   <data name="Status_ItemCount" xml:space="preserve"><value>{0} öğe</value></data>
   <data name="Status_ItemCountWithImages" xml:space="preserve"><value>{0} öğe ({1} resim)</value></data>
@@ -195,6 +200,8 @@
   <data name="Status_OpenedWithCode" xml:space="preserve"><value>VS Code ile açıldı.</value></data>
   <data name="Status_FoldersOpenedWithCode" xml:space="preserve"><value>{0} klasör VS Code ile açıldı.</value></data>
   <data name="Status_OpenedNotepad" xml:space="preserve"><value>Notepad++ ile açıldı.</value></data>
+  <data name="Status_OpenedInBrowser" xml:space="preserve"><value>Varsayılan tarayıcıda açıldı.</value></data>
+  <data name="Status_OpenedWithNotepad" xml:space="preserve"><value>Notepad ile açıldı.</value></data>
   <data name="Status_TerminalFailed" xml:space="preserve"><value>Terminal bu konumda açılamıyor.</value></data>
   <data name="Status_TerminalOpened" xml:space="preserve"><value>Terminal açıldı.</value></data>
   <data name="Status_TerminalsOpened" xml:space="preserve"><value>{0} klasörde terminal açıldı.</value></data>
@@ -217,6 +224,7 @@
   <data name="Error_LocationNotFound" xml:space="preserve"><value>Konum bulunamadı.</value></data>
   <data name="Error_VSCodeNotFound" xml:space="preserve"><value>VS Code veya Cursor bulunamadı.</value></data>
   <data name="Error_NotepadNotFound" xml:space="preserve"><value>Notepad++ bulunamadı.</value></data>
+  <data name="Error_BrowserNotFound" xml:space="preserve"><value>Varsayılan tarayıcı bulunamadı.</value></data>
   <data name="Error_ZipLinksNotSupported" xml:space="preserve"><value>Sembolik bağlantılar ve bağlantı noktaları ZIP arşivine eklenemez.</value></data>
   <data name="Error_ArchiveFormatNotSupported" xml:space="preserve"><value>Bu arşiv biçimi çıkarma için desteklenmiyor.</value></data>
   <data name="Error_RecycleBinUnavailable" xml:space="preserve"><value>Çöp Kutusu kullanılamıyor.</value></data>
