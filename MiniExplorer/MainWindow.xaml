@@ -256,6 +256,12 @@
                             Visibility="{Binding DataContext.ShowExplorerButton, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}"
                             Command="{Binding DataContext.CreateFolderCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                             ToolTip="{Binding Source={x:Static loc:LocalizationNotifier.Instance}, Path=Revision, Converter={StaticResource Loc}, ConverterParameter=Toolbar_CreateFolder}"/>
+                    <Button Style="{StaticResource ToolbarButtonStyle}"
+                            FontFamily="Segoe MDL2 Assets"
+                            Content="&#xE8AC;"
+                            Visibility="{Binding DataContext.ShowExplorerButton, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}"
+                            Command="{Binding DataContext.RenameSelectionCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                            ToolTip="{Binding Source={x:Static loc:LocalizationNotifier.Instance}, Path=Revision, Converter={StaticResource Loc}, ConverterParameter=Menu_Rename}"/>
                 </StackPanel>
                 <TextBox Grid.Column="1"
                          Style="{StaticResource ToolbarTextBoxStyle}"

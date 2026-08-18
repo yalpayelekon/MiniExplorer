@@ -230,4 +230,10 @@
   <data name="Error_RecycleBinUnavailable" xml:space="preserve"><value>Çöp Kutusu kullanılamıyor.</value></data>
   <data name="Error_RecycleBinItemNotFound" xml:space="preserve"><value>Bir veya daha fazla Çöp Kutusu öğesi bulunamadı.</value></data>
   <data name="Archive_DefaultName" xml:space="preserve"><value>Arşiv</value></data>
+  <data name="Dialog_FileConflictTitle" xml:space="preserve"><value>Dosya çakışması</value></data>
+  <data name="Dialog_FileConflictPrompt" xml:space="preserve"><value>Hedef klasörde "{0}" zaten var. Ne yapmak istersiniz?</value></data>
+  <data name="Dialog_ConflictReplace" xml:space="preserve"><value>Değiştir</value></data>
+  <data name="Dialog_ConflictRename" xml:space="preserve"><value>Yeniden adlandırarak koru</value></data>
+  <data name="Dialog_ConflictSkip" xml:space="preserve"><value>Atla</value></data>
+  <data name="Dialog_ConflictApplyAll" xml:space="preserve"><value>Tümüne uygula</value></data>
 </root>

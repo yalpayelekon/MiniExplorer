@@ -261,7 +261,11 @@ public sealed class FileSystemService
         return path;
     }
 
-    public void CopyItems(IEnumerable<string> sourcePaths, string destinationDirectory, bool move)
+    public void CopyItems(
+        IEnumerable<string> sourcePaths,
+        string destinationDirectory,
+        bool move,
+        Func<string, FileConflictAction>? onConflict = null)
     {
         foreach (var sourcePath in sourcePaths)
         {
@@ -275,7 +279,24 @@ public sealed class FileSystemService
                 continue;
             }
 
-            var destinationPath = GetUniqueDestinationPath(destinationDirectory, name);
+            var destinationPath = Path.Combine(destinationDirectory, name);
+            var conflict = File.Exists(destinationPath) || Directory.Exists(destinationPath);
+
+            if (conflict)
+            {
+                var action = onConflict?.Invoke(name) ?? FileConflictAction.Rename;
+
+                if (action == FileConflictAction.Skip)
+                {
+                    continue;
+                }
+
+                if (action == FileConflictAction.Rename)
+                {
+                    destinationPath = GetUniqueDestinationPath(destinationDirectory, name);
+                }
+            }
+
             var normalizedDestinationPath = Path.GetFullPath(destinationPath);
 
             if (Directory.Exists(sourcePath))
@@ -283,6 +304,11 @@ public sealed class FileSystemService
                 if (IsInsideDirectory(normalizedDestinationPath, normalizedSourcePath))
                 {
                     throw new InvalidOperationException(LocalizationService.Get("Error_CannotMoveIntoSelf"));
+                }
+
+                if (conflict && Directory.Exists(destinationPath))
+                {
+                    Directory.Delete(destinationPath, recursive: true);
                 }
 
                 CopyDirectory(sourcePath, destinationPath);
@@ -296,11 +322,15 @@ public sealed class FileSystemService
 
             if (move)
             {
+                if (conflict && File.Exists(destinationPath))
+                {
+                    File.Delete(destinationPath);
+                }
                 File.Move(sourcePath, destinationPath);
             }
             else
             {
-                File.Copy(sourcePath, destinationPath, overwrite: false);
+                File.Copy(sourcePath, destinationPath, overwrite: conflict);
             }
         }
     }

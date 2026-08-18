@@ -1,0 +1,38 @@
+<Window x:Class="MiniExplorer.Views.FileConflictDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:MiniExplorer.Localization"
+        Title="{Binding Source={x:Static loc:LocalizationNotifier.Instance}, Path=Revision, Converter={StaticResource Loc}, ConverterParameter=Dialog_FileConflictTitle}"
+        Height="220"
+        Width="420"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{DynamicResource Brush.Background}">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <TextBlock x:Name="PromptBlock"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource Brush.Foreground}"
+                   Margin="0,0,0,12"/>
+        <StackPanel Grid.Row="1">
+            <Button Height="36" Margin="0,0,0,8" Click="Replace_Click"
+                    HorizontalContentAlignment="Left" Padding="12,0"
+                    Content="{Binding Source={x:Static loc:LocalizationNotifier.Instance}, Path=Revision, Converter={StaticResource Loc}, ConverterParameter=Dialog_ConflictReplace}"/>
+            <Button Height="36" Margin="0,0,0,8" Click="Rename_Click"
+                    HorizontalContentAlignment="Left" Padding="12,0"
+                    Content="{Binding Source={x:Static loc:LocalizationNotifier.Instance}, Path=Revision, Converter={StaticResource Loc}, ConverterParameter=Dialog_ConflictRename}"/>
+            <Button Height="36" Margin="0,0,0,8" Click="Skip_Click"
+                    HorizontalContentAlignment="Left" Padding="12,0"
+                    Content="{Binding Source={x:Static loc:LocalizationNotifier.Instance}, Path=Revision, Converter={StaticResource Loc}, ConverterParameter=Dialog_ConflictSkip}"/>
+        </StackPanel>
+        <CheckBox x:Name="ApplyToAllCheckBox"
+                  Grid.Row="2"
+                  Foreground="{DynamicResource Brush.Foreground}"
+                  Content="{Binding Source={x:Static loc:LocalizationNotifier.Instance}, Path=Revision, Converter={StaticResource Loc}, ConverterParameter=Dialog_ConflictApplyAll}"
+                  Margin="0,4,0,0"/>
+    </Grid>
+</Window>

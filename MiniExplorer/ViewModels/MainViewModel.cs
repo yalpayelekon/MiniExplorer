@@ -1035,7 +1035,9 @@ public partial class MainViewModel : ObservableObject
         try
         {
             var move = _clipboardService.Operation == ClipboardOperation.Cut;
-            _fileSystemService.CopyItems(_clipboardService.Paths, destination, move);
+            _pendingConflictAction = null;
+            _fileSystemService.CopyItems(
+                _clipboardService.Paths, destination, move, ResolveFileConflict);
             if (move)
             {
                 _clipboardService.Clear();
@@ -1066,7 +1068,8 @@ public partial class MainViewModel : ObservableObject
 
         try
         {
-            _fileSystemService.CopyItems(sourcePaths, destinationDirectory, move: true);
+            _pendingConflictAction = null;
+            _fileSystemService.CopyItems(sourcePaths, destinationDirectory, move: true, ResolveFileConflict);
             await ActiveTab.RefreshAsync();
             GlobalStatus = LocalizationService.Get("Status_MoveComplete");
         }
@@ -1074,6 +1077,33 @@ public partial class MainViewModel : ObservableObject
         {
             GlobalStatus = ex.Message;
         }
+    }
+
+    private FileConflictAction? _pendingConflictAction;
+
+    private FileConflictAction ResolveFileConflict(string fileName)
+    {
+        if (_pendingConflictAction is { } cached)
+        {
+            return cached;
+        }
+
+        var dialog = new FileConflictDialog(fileName)
+        {
+            Owner = Application.Current.MainWindow
+        };
+
+        if (dialog.ShowDialog() != true)
+        {
+            return FileConflictAction.Skip;
+        }
+
+        if (dialog.ApplyToAll)
+        {
+            _pendingConflictAction = dialog.SelectedAction;
+        }
+
+        return dialog.SelectedAction;
     }
 
     [RelayCommand]

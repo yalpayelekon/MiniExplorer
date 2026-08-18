@@ -230,4 +230,10 @@
   <data name="Error_RecycleBinUnavailable" xml:space="preserve"><value>The Trash Bin is unavailable.</value></data>
   <data name="Error_RecycleBinItemNotFound" xml:space="preserve"><value>One or more Trash Bin items could not be found.</value></data>
   <data name="Archive_DefaultName" xml:space="preserve"><value>Archive</value></data>
+  <data name="Dialog_FileConflictTitle" xml:space="preserve"><value>File conflict</value></data>
+  <data name="Dialog_FileConflictPrompt" xml:space="preserve"><value>"{0}" already exists in the destination folder. What do you want to do?</value></data>
+  <data name="Dialog_ConflictReplace" xml:space="preserve"><value>Replace</value></data>
+  <data name="Dialog_ConflictRename" xml:space="preserve"><value>Keep both (rename)</value></data>
+  <data name="Dialog_ConflictSkip" xml:space="preserve"><value>Skip</value></data>
+  <data name="Dialog_ConflictApplyAll" xml:space="preserve"><value>Apply to all</value></data>
 </root>

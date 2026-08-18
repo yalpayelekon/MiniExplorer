@@ -41,6 +41,8 @@ code-signed, Windows SmartScreen may display a warning when it is first run.
 - Preview pictures in a thumbnail layout
 - Create files and folders from the toolbar or context menu
 - Copy, cut, paste, rename, and move items to the Recycle Bin
+- Choose replace, keep both (`file (1).ext`), or skip when a paste or drop name already exists
+- Rename the selected item from the toolbar
 - Copy item names or full paths from the context menu
 - Compress files and folders to ZIP archives and extract ZIP/RAR files
 - Move selected items into folders with in-app drag and drop
