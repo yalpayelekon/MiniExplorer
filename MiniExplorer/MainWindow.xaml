@@ -361,81 +361,91 @@
                   DataContext="{Binding ActiveTab}"
                   Background="{DynamicResource Brush.Background}"
                   PreviewMouseDown="FileListPanel_PreviewMouseDown">
-                <ListView x:Name="FileList"
-                          ItemsSource="{Binding Items}"
-                          SelectionMode="Extended"
-                          MouseDoubleClick="FileList_MouseDoubleClick"
-                          PreviewMouseDown="FileList_MouseDown"
-                          SelectionChanged="FileList_SelectionChanged"
-                          ContextMenuOpening="FileList_ContextMenuOpening"
-                          VirtualizingPanel.IsVirtualizing="True"
-                          VirtualizingPanel.VirtualizationMode="Recycling"
-                          ScrollViewer.CanContentScroll="True"
-                          Visibility="{Binding DataContext.ViewMode, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource EnumToVisibility}, ConverterParameter=List}">
-                    <ListView.View>
-                        <GridView>
-                            <GridViewColumn Width="320">
-                                <GridViewColumn.Header>
-                                    <GridViewColumnHeader x:Name="NameHeader"
-                                                          Content="Ad"
-                                                          Tag="{x:Static models:SortField.Name}"
-                                                          Click="GridViewColumnHeader_Click"/>
-                                </GridViewColumn.Header>
-                                <GridViewColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Orientation="Horizontal">
-                                            <Image Source="{Binding Icon}"
-                                                   Width="{Binding DataContext.ListIconSize, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                   Height="{Binding DataContext.ListIconSize, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                   Margin="0,0,8,0"/>
-                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </GridViewColumn.CellTemplate>
-                            </GridViewColumn>
-                            <GridViewColumn Width="160" DisplayMemberBinding="{Binding ModifiedDisplay}">
-                                <GridViewColumn.Header>
-                                    <GridViewColumnHeader x:Name="ModifiedHeader"
-                                                          Content="Değiştirilme"
-                                                          Tag="{x:Static models:SortField.Modified}"
-                                                          Click="GridViewColumnHeader_Click"/>
-                                </GridViewColumn.Header>
-                            </GridViewColumn>
-                            <GridViewColumn Width="160" DisplayMemberBinding="{Binding TypeDisplay}">
-                                <GridViewColumn.Header>
-                                    <GridViewColumnHeader x:Name="TypeHeader"
-                                                          Content="Tür"
-                                                          Tag="{x:Static models:SortField.Type}"
-                                                          Click="GridViewColumnHeader_Click"/>
-                                </GridViewColumn.Header>
-                            </GridViewColumn>
-                            <GridViewColumn Width="100" DisplayMemberBinding="{Binding SizeDisplay}">
-                                <GridViewColumn.Header>
-                                    <GridViewColumnHeader x:Name="SizeHeader"
-                                                          Content="Boyut"
-                                                          Tag="{x:Static models:SortField.Size}"
-                                                          Click="GridViewColumnHeader_Click"/>
-                                </GridViewColumn.Header>
-                            </GridViewColumn>
-                            <GridViewColumn Width="140">
-                                <GridViewColumn.Header>
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Source={x:Static loc:LocalizationNotifier.Instance}, Path=Revision, Converter={StaticResource Loc}, ConverterParameter=ViewMode_Label}"
-                                                   Foreground="{DynamicResource Brush.ForegroundMuted}"
-                                                   VerticalAlignment="Center"
-                                                   Margin="0,0,6,0"/>
-                                        <ComboBox x:Name="ListViewModeComboBox"
-                                                  MinWidth="88"
-                                                  SelectionChanged="ViewModeComboBox_SelectionChanged"/>
-                                    </StackPanel>
-                                </GridViewColumn.Header>
-                                <GridViewColumn.CellTemplate>
-                                    <DataTemplate/>
-                                </GridViewColumn.CellTemplate>
-                            </GridViewColumn>
-                        </GridView>
-                    </ListView.View>
-                </ListView>
+                <Grid Visibility="{Binding DataContext.ViewMode, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource EnumToVisibility}, ConverterParameter=List}">
+                    <ListView x:Name="FileList"
+                              ItemsSource="{Binding Items}"
+                              SelectionMode="Extended"
+                              MouseDoubleClick="FileList_MouseDoubleClick"
+                              PreviewMouseDown="FileList_MouseDown"
+                              SelectionChanged="FileList_SelectionChanged"
+                              ContextMenuOpening="FileList_ContextMenuOpening"
+                              VirtualizingPanel.IsVirtualizing="True"
+                              VirtualizingPanel.VirtualizationMode="Recycling"
+                              ScrollViewer.CanContentScroll="True">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem" BasedOn="{StaticResource {x:Type ListViewItem}}">
+                                <Setter Property="HorizontalAlignment" Value="Left"/>
+                                <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                                <Setter Property="MaxWidth" Value="740"/>
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Width="320">
+                                    <GridViewColumn.Header>
+                                        <GridViewColumnHeader x:Name="NameHeader"
+                                                              Content="Ad"
+                                                              Tag="{x:Static models:SortField.Name}"
+                                                              Click="GridViewColumnHeader_Click"/>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Image Source="{Binding Icon}"
+                                                       Width="{Binding DataContext.ListIconSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                       Height="{Binding DataContext.ListIconSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                       Margin="0,0,8,0"/>
+                                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Width="160" DisplayMemberBinding="{Binding ModifiedDisplay}">
+                                    <GridViewColumn.Header>
+                                        <GridViewColumnHeader x:Name="ModifiedHeader"
+                                                              Content="Değiştirilme"
+                                                              Tag="{x:Static models:SortField.Modified}"
+                                                              Click="GridViewColumnHeader_Click"/>
+                                    </GridViewColumn.Header>
+                                </GridViewColumn>
+                                <GridViewColumn Width="160" DisplayMemberBinding="{Binding TypeDisplay}">
+                                    <GridViewColumn.Header>
+                                        <GridViewColumnHeader x:Name="TypeHeader"
+                                                              Content="Tür"
+                                                              Tag="{x:Static models:SortField.Type}"
+                                                              Click="GridViewColumnHeader_Click"/>
+                                    </GridViewColumn.Header>
+                                </GridViewColumn>
+                                <GridViewColumn Width="100" DisplayMemberBinding="{Binding SizeDisplay}">
+                                    <GridViewColumn.Header>
+                                        <GridViewColumnHeader x:Name="SizeHeader"
+                                                              Content="Boyut"
+                                                              Tag="{x:Static models:SortField.Size}"
+                                                              Click="GridViewColumnHeader_Click"/>
+                                    </GridViewColumn.Header>
+                                </GridViewColumn>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+
+                    <Border HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            Background="{DynamicResource Brush.Surface}"
+                            BorderBrush="{DynamicResource Brush.Border}"
+                            BorderThickness="0,0,0,1"
+                            Padding="8,6"
+                            IsHitTestVisible="True">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Source={x:Static loc:LocalizationNotifier.Instance}, Path=Revision, Converter={StaticResource Loc}, ConverterParameter=ViewMode_Label}"
+                                       Foreground="{DynamicResource Brush.ForegroundMuted}"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,6,0"/>
+                            <ComboBox x:Name="ListViewModeComboBox"
+                                      MinWidth="88"
+                                      SelectionChanged="ViewModeComboBox_SelectionChanged"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
 
                 <DockPanel Visibility="{Binding DataContext.ViewMode, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource EnumToVisibility}, ConverterParameter=Icons}">
                     <Border DockPanel.Dock="Top"
