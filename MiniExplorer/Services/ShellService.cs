@@ -153,9 +153,9 @@ public sealed class ShellService
                 });
                 return;
             }
-            catch
+            catch (Exception ex)
             {
-                // Try next terminal.
+                Debug.WriteLine($"[Shell] Terminal candidate '{fileName}' failed: {ex.Message}");
             }
         }
 
@@ -216,9 +216,9 @@ public sealed class ShellService
                     return;
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // Try next candidate.
+                Debug.WriteLine($"[Shell] Code editor candidate '{candidate}' failed: {ex.Message}");
             }
         }
 
@@ -253,9 +253,9 @@ public sealed class ShellService
                     return;
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // Try next candidate.
+                Debug.WriteLine($"[Shell] Notepad++ candidate '{candidate}' failed: {ex.Message}");
             }
         }
 
@@ -630,8 +630,9 @@ public sealed class ShellService
             largeIcon = IntPtr.Zero;
             return result;
         }
-        catch
+        catch (Exception ex)
         {
+            Debug.WriteLine($"[Shell] Failed to extract embedded icon from {path}: {ex.Message}");
             return null;
         }
         finally
@@ -703,8 +704,9 @@ public sealed class ShellService
 
             return DpiHelper.FromHIcon(hIcon);
         }
-        catch
+        catch (Exception ex)
         {
+            Debug.WriteLine($"[Shell] Failed to load jumbo icon for {path}: {ex.Message}");
             return null;
         }
         finally
@@ -740,8 +742,9 @@ public sealed class ShellService
 
             return DpiHelper.FromHBitmap(hBitmap);
         }
-        catch
+        catch (Exception ex)
         {
+            Debug.WriteLine($"[Shell] Failed to load shell image for {path}: {ex.Message}");
             return null;
         }
         finally

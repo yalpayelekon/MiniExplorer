@@ -46,7 +46,11 @@ public sealed class SessionService
             var root = Path.GetPathRoot(path);
             return !string.IsNullOrEmpty(root) && Directory.Exists(root);
         }
-        catch
+        catch (ArgumentException)
+        {
+            return false;
+        }
+        catch (IOException)
         {
             return false;
         }

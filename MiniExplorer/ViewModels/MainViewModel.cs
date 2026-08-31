@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
@@ -555,9 +556,9 @@ public partial class MainViewModel : ObservableObject
             settings.ViewMode = ViewMode;
             _settingsService.Save(settings);
         }
-        catch
+        catch (Exception ex)
         {
-            // Settings persistence must not interrupt the application.
+            Debug.WriteLine($"[Settings] Failed to save settings: {ex.Message}");
         }
     }
 
