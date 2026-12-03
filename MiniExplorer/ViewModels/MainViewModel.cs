@@ -23,6 +23,7 @@ public partial class MainViewModel : ObservableObject
     private readonly ThumbnailService _thumbnailService = new();
     private readonly SettingsService _settingsService = new();
     private CancellationTokenSource? _settingsSaveCts;
+    private CancellationTokenSource? _folderSizeCalculationCts;
     private bool _suppressSortChange;
     private bool _suppressLanguageChange;
 
@@ -682,6 +683,10 @@ public partial class MainViewModel : ObservableObject
 
     public void Shutdown()
     {
+        var folderSizeCalculationCts = _folderSizeCalculationCts;
+        _folderSizeCalculationCts = null;
+        folderSizeCalculationCts?.Cancel();
+
         _settingsSaveCts?.Cancel();
         _settingsSaveCts?.Dispose();
         _settingsSaveCts = null;
@@ -1404,6 +1409,66 @@ public partial class MainViewModel : ObservableObject
         GlobalStatus = folders.Count == 1
             ? LocalizationService.Get("Status_Pinned")
             : LocalizationService.Get("Status_FoldersPinned", folders.Count);
+    }
+
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private async Task ShowFolderSizeAsync(FileSystemEntry? folder)
+    {
+        if (folder is null || !folder.IsDirectory || folder.IsRecycleBinItem)
+        {
+            return;
+        }
+
+        var cancellation = new CancellationTokenSource();
+        var previousCancellation = _folderSizeCalculationCts;
+        _folderSizeCalculationCts = cancellation;
+        previousCancellation?.Cancel();
+
+        try
+        {
+            GlobalStatus = LocalizationService.Get("Status_CalculatingFolderSize");
+            var size = await Task.Run(
+                () => _fileSystemService.GetDirectorySize(folder.FullPath, cancellation.Token),
+                cancellation.Token);
+            cancellation.Token.ThrowIfCancellationRequested();
+            if (!ReferenceEquals(_folderSizeCalculationCts, cancellation))
+            {
+                return;
+            }
+
+            var formattedSize = FileSystemEntry.FormatSize(size);
+            GlobalStatus = LocalizationService.Get("Status_FolderSizeCalculated", formattedSize);
+
+            if (Application.Current?.MainWindow is { IsLoaded: true } owner)
+            {
+                MessageBox.Show(
+                    owner,
+                    LocalizationService.Get("Dialog_FolderSizeMessage", folder.Name, formattedSize, size),
+                    LocalizationService.Get("Dialog_FolderSizeTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+            // A newer request or application shutdown stopped this scan.
+        }
+        catch (Exception ex)
+        {
+            if (ReferenceEquals(_folderSizeCalculationCts, cancellation))
+            {
+                GlobalStatus = ex.Message;
+            }
+        }
+        finally
+        {
+            if (ReferenceEquals(_folderSizeCalculationCts, cancellation))
+            {
+                _folderSizeCalculationCts = null;
+            }
+
+            cancellation.Dispose();
+        }
     }
 
     [RelayCommand]

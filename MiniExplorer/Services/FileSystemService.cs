@@ -209,6 +209,38 @@ public sealed class FileSystemService
         return null;
     }
 
+    public long GetDirectorySize(string path, CancellationToken cancellationToken = default)
+    {
+        long totalSize = 0;
+        var options = new EnumerationOptions
+        {
+            RecurseSubdirectories = true,
+            IgnoreInaccessible = true,
+            AttributesToSkip = FileAttributes.ReparsePoint
+        };
+
+        cancellationToken.ThrowIfCancellationRequested();
+        foreach (var file in new DirectoryInfo(path).EnumerateFiles("*", options))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            try
+            {
+                totalSize += file.Length;
+            }
+            catch (IOException)
+            {
+                // Ignore files that disappear or become unavailable while scanning.
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // Ignore files that cannot be read.
+            }
+        }
+
+        return totalSize;
+    }
+
     private static IReadOnlyList<FileSystemEntry> ApplySorting(
         IReadOnlyList<FileSystemEntry> entries,
         SortField sortField,

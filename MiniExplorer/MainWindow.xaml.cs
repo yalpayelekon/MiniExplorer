@@ -638,6 +638,10 @@ public partial class MainWindow : Window
         }
 
         menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_OpenNewTab"), () => ViewModel.OpenItemInNewTabCommand.Execute(folder)));
+        if (!isBackground)
+        {
+            menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_ShowSize"), () => ViewModel.ShowFolderSizeCommand.Execute(folder)));
+        }
         menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_CreateFile"), () => ViewModel.CreateFileCommand.Execute(folder.FullPath)));
         menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_CreateFolder"), () => ViewModel.CreateFolderCommand.Execute(folder.FullPath)));
         menu.Items.Add(new Separator());

@@ -100,7 +100,7 @@ public sealed class FileSystemEntry : INotifyPropertyChanged
 
     public string ModifiedDisplay => Modified?.ToString("g") ?? string.Empty;
 
-    private static string FormatSize(long bytes)
+    public static string FormatSize(long bytes)
     {
         string[] units = ["B", "KB", "MB", "GB", "TB"];
         double size = bytes;

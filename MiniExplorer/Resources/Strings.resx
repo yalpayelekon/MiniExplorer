@@ -119,6 +119,7 @@
   <data name="ViewMode_Icons" xml:space="preserve"><value>Simge</value></data>
   <data name="Menu_Open" xml:space="preserve"><value>Aç</value></data>
   <data name="Menu_OpenNewTab" xml:space="preserve"><value>Yeni sekmede aç</value></data>
+  <data name="Menu_ShowSize" xml:space="preserve"><value>Boyutu göster</value></data>
   <data name="Menu_PinQuickAccess" xml:space="preserve"><value>Hızlı erişime sabitle</value></data>
   <data name="Menu_PinFolders" xml:space="preserve"><value>{0} klasörü hızlı erişime sabitle</value></data>
   <data name="Menu_CopyPath" xml:space="preserve"><value>Yol olarak kopyala</value></data>
@@ -149,6 +150,9 @@
   <data name="Menu_OpenWith" xml:space="preserve"><value>Birlikte aç...</value></data>
   <data name="Menu_CreateFile" xml:space="preserve"><value>Yeni dosya</value></data>
   <data name="Menu_CreateFolder" xml:space="preserve"><value>Yeni klasör</value></data>
+  <data name="Dialog_FolderSizeTitle" xml:space="preserve"><value>Klasör boyutu</value></data>
+  <data name="Dialog_FolderSizeMessage" xml:space="preserve"><value>{0}
+{1} ({2:N0} bayt)</value></data>
   <data name="Dialog_RenameTitle" xml:space="preserve"><value>Yeniden adlandır</value></data>
   <data name="Dialog_NewName" xml:space="preserve"><value>Yeni ad:</value></data>
   <data name="Dialog_CreateFileTitle" xml:space="preserve"><value>Dosya oluştur</value></data>
@@ -167,6 +171,8 @@
   <data name="Status_ItemsSelected" xml:space="preserve"><value>{0} öğe seçildi</value></data>
   <data name="Status_ItemCount" xml:space="preserve"><value>{0} öğe</value></data>
   <data name="Status_ItemCountWithImages" xml:space="preserve"><value>{0} öğe ({1} resim)</value></data>
+  <data name="Status_CalculatingFolderSize" xml:space="preserve"><value>Klasör boyutu hesaplanıyor...</value></data>
+  <data name="Status_FolderSizeCalculated" xml:space="preserve"><value>Klasör boyutu: {0}</value></data>
   <data name="Status_PathCopyFailed" xml:space="preserve"><value>Bu konumun yolu kopyalanamıyor.</value></data>
   <data name="Status_ExplorerOpenFailed" xml:space="preserve"><value>Bu konum Explorer'da açılamıyor.</value></data>
   <data name="Status_OpenedInExplorer" xml:space="preserve"><value>Explorer'da açıldı.</value></data>

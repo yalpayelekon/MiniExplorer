@@ -44,6 +44,7 @@ code-signed, Windows SmartScreen may display a warning when it is first run.
 - Choose replace, keep both (`file (1).ext`), or skip when a paste or drop name already exists
 - Rename the selected item from the toolbar
 - Copy item names or full paths from the context menu
+- Calculate the total size of folders from the context menu
 - Compress files and folders to ZIP archives and extract ZIP/RAR files
 - Move selected items into folders with in-app drag and drop
 - Drag files and folders to Explorer, the desktop, and other Windows apps (multi-selection supported)

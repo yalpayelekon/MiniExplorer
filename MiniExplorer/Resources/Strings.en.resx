@@ -119,6 +119,7 @@
   <data name="ViewMode_Icons" xml:space="preserve"><value>Icons</value></data>
   <data name="Menu_Open" xml:space="preserve"><value>Open</value></data>
   <data name="Menu_OpenNewTab" xml:space="preserve"><value>Open in new tab</value></data>
+  <data name="Menu_ShowSize" xml:space="preserve"><value>Show size</value></data>
   <data name="Menu_PinQuickAccess" xml:space="preserve"><value>Pin to Quick access</value></data>
   <data name="Menu_PinFolders" xml:space="preserve"><value>Pin {0} folders to Quick access</value></data>
   <data name="Menu_CopyPath" xml:space="preserve"><value>Copy as path</value></data>
@@ -149,6 +150,9 @@
   <data name="Menu_OpenWith" xml:space="preserve"><value>Open with...</value></data>
   <data name="Menu_CreateFile" xml:space="preserve"><value>New file</value></data>
   <data name="Menu_CreateFolder" xml:space="preserve"><value>New folder</value></data>
+  <data name="Dialog_FolderSizeTitle" xml:space="preserve"><value>Folder size</value></data>
+  <data name="Dialog_FolderSizeMessage" xml:space="preserve"><value>{0}
+{1} ({2:N0} bytes)</value></data>
   <data name="Dialog_RenameTitle" xml:space="preserve"><value>Rename</value></data>
   <data name="Dialog_NewName" xml:space="preserve"><value>New name:</value></data>
   <data name="Dialog_CreateFileTitle" xml:space="preserve"><value>Create file</value></data>
@@ -167,6 +171,8 @@
   <data name="Status_ItemsSelected" xml:space="preserve"><value>{0} items selected</value></data>
   <data name="Status_ItemCount" xml:space="preserve"><value>{0} items</value></data>
   <data name="Status_ItemCountWithImages" xml:space="preserve"><value>{0} items ({1} images)</value></data>
+  <data name="Status_CalculatingFolderSize" xml:space="preserve"><value>Calculating folder size...</value></data>
+  <data name="Status_FolderSizeCalculated" xml:space="preserve"><value>Folder size: {0}</value></data>
   <data name="Status_PathCopyFailed" xml:space="preserve"><value>The path for this location cannot be copied.</value></data>
   <data name="Status_ExplorerOpenFailed" xml:space="preserve"><value>This location cannot be opened in Explorer.</value></data>
   <data name="Status_OpenedInExplorer" xml:space="preserve"><value>Opened in Explorer.</value></data>
