@@ -381,6 +381,8 @@ public partial class MainWindow : Window
 
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        var textInputFocused = IsTextInputFocused();
+
         if (e.Key == Key.F5)
         {
             ViewModel.RefreshCommand.Execute(null);
@@ -393,18 +395,38 @@ public partial class MainWindow : Window
             switch (e.Key)
             {
                 case Key.A:
+                    if (textInputFocused)
+                    {
+                        return;
+                    }
+
                     SelectAllInActiveLists();
                     e.Handled = true;
                     break;
                 case Key.X:
+                    if (textInputFocused)
+                    {
+                        return;
+                    }
+
                     ViewModel.CutSelectionCommand.Execute(null);
                     e.Handled = true;
                     break;
                 case Key.C:
+                    if (textInputFocused)
+                    {
+                        return;
+                    }
+
                     ViewModel.CopySelectionCommand.Execute(null);
                     e.Handled = true;
                     break;
                 case Key.V:
+                    if (textInputFocused)
+                    {
+                        return;
+                    }
+
                     ViewModel.PasteCommand.Execute(null);
                     e.Handled = true;
                     break;
@@ -421,6 +443,11 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (textInputFocused)
+        {
+            return;
+        }
+
         if (e.Key == Key.Delete)
         {
             var permanently = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift);
@@ -433,6 +460,9 @@ public partial class MainWindow : Window
             e.Handled = true;
         }
     }
+
+    private static bool IsTextInputFocused() =>
+        Keyboard.FocusedElement is TextBoxBase or PasswordBox;
 
     private void SelectAllInActiveLists() => GetActiveFileList().SelectAll();
 
