@@ -18,6 +18,7 @@ public partial class MainWindow : Window
     private bool _syncingSelection;
     private bool _syncingViewModeCombo;
     private bool _iconAssetRequestPending;
+    private bool _folderSizeRequestPending;
 
     public MainWindow()
     {
@@ -146,6 +147,7 @@ public partial class MainWindow : Window
                 {
                     RestoreScrollState(ViewModel.ActiveTab!);
                     RequestVisibleIconAssets();
+                    RequestVisibleFolderSizes();
                 },
                 System.Windows.Threading.DispatcherPriority.Loaded);
         }
@@ -168,6 +170,23 @@ public partial class MainWindow : Window
             System.Windows.Threading.DispatcherPriority.Background);
     }
 
+    private void FileList_ScrollChanged(object sender, ScrollChangedEventArgs e)
+    {
+        if (_folderSizeRequestPending || ViewModel.ViewMode != ViewMode.List)
+        {
+            return;
+        }
+
+        _folderSizeRequestPending = true;
+        Dispatcher.BeginInvoke(
+            () =>
+            {
+                _folderSizeRequestPending = false;
+                RequestVisibleFolderSizes();
+            },
+            System.Windows.Threading.DispatcherPriority.Background);
+    }
+
     private void RequestVisibleIconAssets()
     {
         if (ViewModel.ActiveTab is not { ViewMode: ViewMode.Icons } tab)
@@ -183,6 +202,21 @@ public partial class MainWindow : Window
         tab.RequestIconViewAssets(visiblePaths);
     }
 
+    private void RequestVisibleFolderSizes()
+    {
+        if (ViewModel.ActiveTab is not { ViewMode: ViewMode.List } tab)
+        {
+            return;
+        }
+
+        var visiblePaths = FileList.Items
+            .OfType<FileSystemEntry>()
+            .Where(item => item.IsDirectory && FileList.ItemContainerGenerator.ContainerFromItem(item) is ListViewItem)
+            .Select(item => item.FullPath)
+            .ToArray();
+        tab.RequestFolderSizes(visiblePaths);
+    }
+
     private void OnViewModeChanged()
     {
         if (ViewModel.ActiveTab is not null)
@@ -195,7 +229,12 @@ public partial class MainWindow : Window
         if (ViewModel.ActiveTab is not null)
         {
             Dispatcher.BeginInvoke(
-                () => RestoreScrollState(ViewModel.ActiveTab!),
+                () =>
+                {
+                    RestoreScrollState(ViewModel.ActiveTab!);
+                    RequestVisibleFolderSizes();
+                    RequestVisibleIconAssets();
+                },
                 System.Windows.Threading.DispatcherPriority.Loaded);
         }
     }

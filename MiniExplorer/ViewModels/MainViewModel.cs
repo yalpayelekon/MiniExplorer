@@ -15,6 +15,7 @@ namespace MiniExplorer.ViewModels;
 public partial class MainViewModel : ObservableObject
 {
     private readonly DirectoryCacheService _directoryCacheService = new();
+    private readonly FolderSizeCacheService _folderSizeCacheService = new();
     private readonly FileSystemService _fileSystemService;
     private readonly QuickAccessService _quickAccessService = new();
     private readonly ShellService _shellService = new();
@@ -378,7 +379,13 @@ public partial class MainViewModel : ObservableObject
 
     private void AddTab(string tabPath, bool activate = true)
     {
-        var tab = new TabViewModel(_fileSystemService, _shellService, _thumbnailService, _directoryCacheService, tabPath);
+        var tab = new TabViewModel(
+            _fileSystemService,
+            _shellService,
+            _thumbnailService,
+            _directoryCacheService,
+            _folderSizeCacheService,
+            tabPath);
         tab.SetSortOptions(SortField, SortAscending);
         tab.ViewMode = ViewMode;
         tab.SetTileIconLogicalSize(TileIconLogicalSize);
@@ -1419,6 +1426,13 @@ public partial class MainViewModel : ObservableObject
             return;
         }
 
+        if (_folderSizeCacheService.TryGet(folder.FullPath, out var cachedSize))
+        {
+            ActiveTab?.ApplyFolderSize(folder.FullPath, cachedSize);
+            ShowFolderSizeResult(folder, cachedSize);
+            return;
+        }
+
         var cancellation = new CancellationTokenSource();
         var previousCancellation = _folderSizeCalculationCts;
         _folderSizeCalculationCts = cancellation;
@@ -1427,6 +1441,7 @@ public partial class MainViewModel : ObservableObject
         try
         {
             GlobalStatus = LocalizationService.Get("Status_CalculatingFolderSize");
+            var cacheVersion = _folderSizeCacheService.Version;
             var size = await Task.Run(
                 () => _fileSystemService.GetDirectorySize(folder.FullPath, cancellation.Token),
                 cancellation.Token);
@@ -1436,18 +1451,12 @@ public partial class MainViewModel : ObservableObject
                 return;
             }
 
-            var formattedSize = FileSystemEntry.FormatSize(size);
-            GlobalStatus = LocalizationService.Get("Status_FolderSizeCalculated", formattedSize);
-
-            if (Application.Current?.MainWindow is { IsLoaded: true } owner)
+            if (_folderSizeCacheService.TrySet(folder.FullPath, size, cacheVersion))
             {
-                MessageBox.Show(
-                    owner,
-                    LocalizationService.Get("Dialog_FolderSizeMessage", folder.Name, formattedSize, size),
-                    LocalizationService.Get("Dialog_FolderSizeTitle"),
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                ActiveTab?.ApplyFolderSize(folder.FullPath, size);
             }
+
+            ShowFolderSizeResult(folder, size);
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
         {
@@ -1468,6 +1477,22 @@ public partial class MainViewModel : ObservableObject
             }
 
             cancellation.Dispose();
+        }
+    }
+
+    private void ShowFolderSizeResult(FileSystemEntry folder, long size)
+    {
+        var formattedSize = FileSystemEntry.FormatSize(size);
+        GlobalStatus = LocalizationService.Get("Status_FolderSizeCalculated", formattedSize);
+
+        if (Application.Current?.MainWindow is { IsLoaded: true } owner)
+        {
+            MessageBox.Show(
+                owner,
+                LocalizationService.Get("Dialog_FolderSizeMessage", folder.Name, formattedSize, size),
+                LocalizationService.Get("Dialog_FolderSizeTitle"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
         }
     }
 

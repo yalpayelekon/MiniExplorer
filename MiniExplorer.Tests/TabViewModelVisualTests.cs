@@ -53,6 +53,41 @@ public sealed class TabViewModelVisualTests
         Assert.Null(updated.Thumbnail);
     }
 
+    [Fact]
+    public void TransferVisuals_IgnoresLazyFolderSizeWhenComparingMetadata()
+    {
+        var icon = new DrawingImage();
+        var existing = new FileSystemEntry
+        {
+            FullPath = @"C:\Projects\Alpha",
+            Name = "Alpha",
+            IsDirectory = true,
+            Size = 1_024,
+            Modified = DateTime.UnixEpoch,
+            Icon = icon,
+            TileIcon = new DrawingImage(),
+            Thumbnail = new DrawingImage()
+        };
+        var updated = new FileSystemEntry
+        {
+            FullPath = @"C:\Projects\Alpha",
+            Name = "Alpha",
+            IsDirectory = true,
+            Modified = DateTime.UnixEpoch
+        };
+        var loaderCalled = false;
+
+        TabViewModel.TransferVisuals(existing, updated, _ =>
+        {
+            loaderCalled = true;
+            return new DrawingImage();
+        });
+
+        Assert.False(loaderCalled);
+        Assert.Same(icon, updated.Icon);
+        Assert.Null(updated.Size);
+    }
+
     private static FileSystemEntry CreateEntry(
         long size,
         DateTime modified,

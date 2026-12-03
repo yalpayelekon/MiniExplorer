@@ -11,9 +11,25 @@ public sealed class FileSystemEntry : INotifyPropertyChanged
     public required string Name { get; init; }
     public bool IsDirectory { get; init; }
     public bool IsRecycleBinItem { get; init; }
-    public long? Size { get; init; }
     public DateTime? Modified { get; init; }
     public string Extension { get; init; } = string.Empty;
+
+    public long? Size
+    {
+        get => _size;
+        set
+        {
+            if (_size == value)
+            {
+                return;
+            }
+
+            _size = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(SizeDisplay));
+        }
+    }
+
     public ImageSource? Icon
     {
         get => _icon;
@@ -31,6 +47,7 @@ public sealed class FileSystemEntry : INotifyPropertyChanged
         }
     }
 
+    private long? _size;
     private ImageSource? _icon;
     private ImageSource? _tileIcon;
     private ImageSource? _thumbnail;
@@ -96,7 +113,7 @@ public sealed class FileSystemEntry : INotifyPropertyChanged
         OnPropertyChanged(nameof(ModifiedDisplay));
     }
 
-    public string SizeDisplay => IsDirectory || Size is null ? string.Empty : FormatSize(Size.Value);
+    public string SizeDisplay => Size is null ? string.Empty : FormatSize(Size.Value);
 
     public string ModifiedDisplay => Modified?.ToString("g") ?? string.Empty;
 

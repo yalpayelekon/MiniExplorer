@@ -16,12 +16,14 @@ public partial class TabViewModel : ObservableObject
     private static readonly TimeSpan FilterDebounceDelay = TimeSpan.FromMilliseconds(200);
     private const int TileIconWorkerCount = 3;
     private const int InitialIconAssetCount = 32;
+    private const int InitialFolderSizeCount = 32;
     private const int MaxRetainedIconAssets = 96;
 
     private readonly FileSystemService _fileSystemService;
     private readonly ShellService _shellService;
     private readonly ThumbnailService _thumbnailService;
     private readonly DirectoryCacheService _directoryCacheService;
+    private readonly FolderSizeCacheService _folderSizeCacheService;
     private CancellationTokenSource? _loadCts;
     private CancellationTokenSource? _watchDebounceCts;
     private CancellationTokenSource? _filterDebounceCts;
@@ -29,11 +31,16 @@ public partial class TabViewModel : ObservableObject
     private readonly object _watchLock = new();
     private readonly object _loadLock = new();
     private readonly object _watcherDisposalLock = new();
+    private readonly object _folderSizeQueueLock = new();
     private readonly SemaphoreSlim _iconLoadGate = new(1, 1);
+    private readonly SemaphoreSlim _folderSizeGate = new(1, 1);
     private readonly HashSet<string> _changedPaths = new(StringComparer.OrdinalIgnoreCase);
     private readonly LinkedList<string> _iconAssetLru = new();
     private readonly Dictionary<string, LinkedListNode<string>> _iconAssetNodes =
         new(StringComparer.OrdinalIgnoreCase);
+    private readonly Queue<string> _folderSizeQueue = new();
+    private readonly HashSet<string> _folderSizeQueued = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _folderSizeInFlight = new(StringComparer.OrdinalIgnoreCase);
     private bool _watchingRequested;
     private int _watchGeneration;
     private int _loadGeneration;
@@ -49,12 +56,14 @@ public partial class TabViewModel : ObservableObject
         ShellService shellService,
         ThumbnailService thumbnailService,
         DirectoryCacheService directoryCacheService,
+        FolderSizeCacheService folderSizeCacheService,
         string initialPath)
     {
         _fileSystemService = fileSystemService;
         _shellService = shellService;
         _thumbnailService = thumbnailService;
         _directoryCacheService = directoryCacheService;
+        _folderSizeCacheService = folderSizeCacheService;
         CurrentPath = initialPath;
         AddressText = LocalizationService.GetPathDisplayName(initialPath);
         _ = LoadAsync();
@@ -221,7 +230,71 @@ public partial class TabViewModel : ObservableObject
     {
         CancelScheduledAutoRefresh();
         _directoryCacheService.InvalidateDirectory(CurrentPath);
+        _folderSizeCacheService.InvalidateDirectory(CurrentPath);
         await LoadAsync(bypassDirectoryCache: true);
+    }
+
+    public void RequestFolderSizes(IEnumerable<string> paths)
+    {
+        if (PathConstants.IsVirtualPath(CurrentPath) || CurrentPath == PathConstants.RecycleBin)
+        {
+            return;
+        }
+
+        var requestedPaths = paths
+            .Where(path => !string.IsNullOrWhiteSpace(path))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        if (requestedPaths.Length == 0)
+        {
+            return;
+        }
+
+        var misses = new List<string>();
+        foreach (var path in requestedPaths)
+        {
+            var entry = Items.FirstOrDefault(item =>
+                item.IsDirectory &&
+                !item.IsRecycleBinItem &&
+                string.Equals(item.FullPath, path, StringComparison.OrdinalIgnoreCase));
+            if (entry is null || entry.Size is not null)
+            {
+                continue;
+            }
+
+            if (_folderSizeCacheService.TryGet(entry.FullPath, out var cachedSize))
+            {
+                entry.Size = cachedSize;
+                continue;
+            }
+
+            misses.Add(entry.FullPath);
+        }
+
+        if (misses.Count == 0)
+        {
+            return;
+        }
+
+        EnqueueFolderSizeRequests(misses);
+        _ = ProcessFolderSizeQueueAsync(_loadCts?.Token ?? CancellationToken.None, _loadGeneration);
+    }
+
+    public void ApplyFolderSize(string path, long size)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return;
+        }
+
+        // Caller is responsible for publishing to the shared cache when appropriate.
+        var entry = Items.FirstOrDefault(item =>
+            item.IsDirectory &&
+            string.Equals(item.FullPath, path, StringComparison.OrdinalIgnoreCase));
+        if (entry is not null)
+        {
+            entry.Size = size;
+        }
     }
 
     public async Task OnViewModeChangedAsync()
@@ -312,6 +385,7 @@ public partial class TabViewModel : ObservableObject
         CancelScheduledFilterReload();
         _loadCts?.Cancel();
         _loadCts?.Dispose();
+        ClearFolderSizeQueue();
         var loadCts = new CancellationTokenSource();
         _loadCts = loadCts;
         var token = loadCts.Token;
@@ -381,6 +455,14 @@ public partial class TabViewModel : ObservableObject
             _loadedItemCount = Items.Count;
             _loadedImageCount = Items.Count(e => !e.IsDirectory && PicturesPathHelper.IsImageFile(e.FullPath));
             RecomputeStatusMessage();
+            ApplyCachedFolderSizes();
+            if (SortField == SortField.Size)
+            {
+                // ListDirectoryAsync sorted while folder sizes were still null.
+                ReorderEntries();
+            }
+
+            RequestInitialFolderSizes();
 
             if (ViewMode == ViewMode.Icons)
             {
@@ -529,7 +611,9 @@ public partial class TabViewModel : ObservableObject
             {
                 var watcher = new FileSystemWatcher(CurrentPath)
                 {
-                    IncludeSubdirectories = false,
+                    // Nested writes must invalidate measured folder totals for
+                    // displayed child folders even when the listing row is unchanged.
+                    IncludeSubdirectories = true,
                     NotifyFilter = NotifyFilters.FileName |
                                    NotifyFilters.DirectoryName |
                                    NotifyFilters.LastWrite |
@@ -628,14 +712,24 @@ public partial class TabViewModel : ObservableObject
                     return;
                 }
 
-                if (PicturesPathHelper.IsUnderPictures(CurrentPath))
+                var directChanges = changedPaths
+                    .Where(path => !string.IsNullOrWhiteSpace(path) && IsDirectChild(path))
+                    .ToArray();
+
+                InvalidateFolderSizesForChanges(changedPaths);
+
+                if (directChanges.Length > 0)
                 {
-                    await RefreshChangedEntriesAsync(changedPaths, token);
-                }
-                else
-                {
-                    _directoryCacheService.InvalidateDirectory(CurrentPath);
-                    await LoadAsync(showLoading: false, restoreSelection: true);
+                    if (PicturesPathHelper.IsUnderPictures(CurrentPath))
+                    {
+                        await RefreshChangedEntriesAsync(directChanges, token);
+                    }
+                    else
+                    {
+                        _directoryCacheService.InvalidateDirectory(CurrentPath);
+                        _folderSizeCacheService.InvalidateDirectory(CurrentPath);
+                        await LoadAsync(showLoading: false, restoreSelection: true);
+                    }
                 }
 
                 if (_watcher is null && _watchingRequested)
@@ -691,6 +785,7 @@ public partial class TabViewModel : ObservableObject
             }
 
             _directoryCacheService.InvalidateForPath(path);
+            _folderSizeCacheService.InvalidateForPath(path);
 
             if (!File.Exists(path) && !Directory.Exists(path))
             {
@@ -811,9 +906,10 @@ public partial class TabViewModel : ObservableObject
         FileSystemEntry updated,
         Func<bool, System.Windows.Media.ImageSource?> loadIcon)
     {
+        // Folder Size is filled lazily and is not authoritative listing metadata.
         var metadataUnchanged =
             existing.Modified == updated.Modified &&
-            existing.Size == updated.Size;
+            (existing.IsDirectory || existing.Size == updated.Size);
 
         if (!metadataUnchanged)
         {
@@ -1125,6 +1221,7 @@ public partial class TabViewModel : ObservableObject
         _loadCts?.Cancel();
         _loadCts?.Dispose();
         _loadCts = null;
+        ClearFolderSizeQueue();
         _iconAssetLru.Clear();
         _iconAssetNodes.Clear();
         foreach (var entry in Items)
@@ -1132,5 +1229,298 @@ public partial class TabViewModel : ObservableObject
             entry.Thumbnail = null;
             entry.TileIcon = null;
         }
+    }
+
+    private void ApplyCachedFolderSizes()
+    {
+        foreach (var entry in Items)
+        {
+            if (!entry.IsDirectory || entry.IsRecycleBinItem || entry.Size is not null)
+            {
+                continue;
+            }
+
+            if (_folderSizeCacheService.TryGet(entry.FullPath, out var cachedSize))
+            {
+                entry.Size = cachedSize;
+            }
+        }
+    }
+
+    private void RequestInitialFolderSizes()
+    {
+        if (PathConstants.IsVirtualPath(CurrentPath))
+        {
+            return;
+        }
+
+        var initialPaths = Items
+            .Where(entry => entry.IsDirectory && !entry.IsRecycleBinItem && entry.Size is null)
+            .Take(InitialFolderSizeCount)
+            .Select(entry => entry.FullPath)
+            .ToArray();
+        RequestFolderSizes(initialPaths);
+    }
+
+    private void EnqueueFolderSizeRequests(IEnumerable<string> paths)
+    {
+        lock (_folderSizeQueueLock)
+        {
+            foreach (var path in paths)
+            {
+                if (_folderSizeQueued.Contains(path) || _folderSizeInFlight.Contains(path))
+                {
+                    continue;
+                }
+
+                _folderSizeQueue.Enqueue(path);
+                _folderSizeQueued.Add(path);
+            }
+        }
+    }
+
+    private void ClearFolderSizeQueue()
+    {
+        lock (_folderSizeQueueLock)
+        {
+            _folderSizeQueue.Clear();
+            _folderSizeQueued.Clear();
+            _folderSizeInFlight.Clear();
+        }
+    }
+
+    private async Task ProcessFolderSizeQueueAsync(CancellationToken token, int loadGeneration)
+    {
+        if (!await _folderSizeGate.WaitAsync(0, token))
+        {
+            return;
+        }
+
+        try
+        {
+            while (IsLoadCurrent(loadGeneration, token))
+            {
+                string? path;
+                lock (_folderSizeQueueLock)
+                {
+                    if (_folderSizeQueue.Count == 0)
+                    {
+                        return;
+                    }
+
+                    path = _folderSizeQueue.Dequeue();
+                    _folderSizeQueued.Remove(path);
+                    _folderSizeInFlight.Add(path);
+                }
+
+                try
+                {
+                    var shouldMeasure = false;
+                    await Application.Current.Dispatcher.InvokeAsync(() =>
+                    {
+                        shouldMeasure = ShouldMeasureFolder(path, loadGeneration, token);
+                    });
+                    if (!shouldMeasure)
+                    {
+                        continue;
+                    }
+
+                    var cacheVersion = _folderSizeCacheService.Version;
+                    var size = await Task.Run(
+                        () => _fileSystemService.GetDirectorySize(path, token),
+                        token);
+                    if (!IsLoadCurrent(loadGeneration, token))
+                    {
+                        return;
+                    }
+
+                    if (!_folderSizeCacheService.TrySet(path, size, cacheVersion))
+                    {
+                        continue;
+                    }
+
+                    await Application.Current.Dispatcher.InvokeAsync(() =>
+                    {
+                        if (!IsLoadCurrent(loadGeneration, token))
+                        {
+                            return;
+                        }
+
+                        var entry = Items.FirstOrDefault(item =>
+                            item.IsDirectory &&
+                            string.Equals(item.FullPath, path, StringComparison.OrdinalIgnoreCase));
+                        if (entry is not null)
+                        {
+                            entry.Size = size;
+                        }
+                    });
+                }
+                catch (OperationCanceledException) when (token.IsCancellationRequested)
+                {
+                    break;
+                }
+                catch (DirectoryNotFoundException)
+                {
+                    _folderSizeCacheService.InvalidateForPath(path);
+                }
+                catch (IOException)
+                {
+                    // Skip folders that become inaccessible while scanning.
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    // Skip folders that cannot be enumerated.
+                }
+                finally
+                {
+                    lock (_folderSizeQueueLock)
+                    {
+                        _folderSizeInFlight.Remove(path);
+                    }
+                }
+            }
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            // A newer navigation/load owns the folder-size queue now.
+        }
+        finally
+        {
+            _folderSizeGate.Release();
+            HandOffFolderSizeQueue();
+        }
+    }
+
+    private void HandOffFolderSizeQueue()
+    {
+        bool hasPending;
+        lock (_folderSizeQueueLock)
+        {
+            hasPending = _folderSizeQueue.Count > 0;
+        }
+
+        if (!hasPending)
+        {
+            return;
+        }
+
+        var currentToken = _loadCts?.Token ?? CancellationToken.None;
+        if (currentToken.IsCancellationRequested)
+        {
+            return;
+        }
+
+        int currentGeneration;
+        lock (_loadLock)
+        {
+            currentGeneration = _loadGeneration;
+        }
+
+        _ = ProcessFolderSizeQueueAsync(currentToken, currentGeneration);
+    }
+
+    private void InvalidateFolderSizesForChanges(IEnumerable<string> changedPaths)
+    {
+        var foldersToRemeasure = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var path in changedPaths)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                continue;
+            }
+
+            _folderSizeCacheService.InvalidateForPath(path);
+            if (TryGetDisplayedChildFolder(path, out var folderPath))
+            {
+                foldersToRemeasure.Add(folderPath);
+            }
+        }
+
+        if (foldersToRemeasure.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var folderPath in foldersToRemeasure)
+        {
+            var entry = FindExistingEntry(folderPath);
+            if (entry is { IsDirectory: true })
+            {
+                entry.Size = null;
+            }
+        }
+
+        RequestFolderSizes(foldersToRemeasure);
+    }
+
+    private bool TryGetDisplayedChildFolder(string path, out string folderPath)
+    {
+        folderPath = string.Empty;
+        if (PathConstants.IsVirtualPath(CurrentPath) || string.IsNullOrWhiteSpace(path))
+        {
+            return false;
+        }
+
+        try
+        {
+            if (!FolderSizeCacheService.TryNormalize(CurrentPath, out var currentPath))
+            {
+                return false;
+            }
+
+            var fullPath = Path.GetFullPath(path);
+            var prefix = currentPath.EndsWith(Path.DirectorySeparatorChar) ||
+                         currentPath.EndsWith(Path.AltDirectorySeparatorChar)
+                ? currentPath
+                : currentPath + Path.DirectorySeparatorChar;
+            if (!fullPath.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            var relative = fullPath[prefix.Length..];
+            var separatorIndex = relative.IndexOfAny([
+                Path.DirectorySeparatorChar,
+                Path.AltDirectorySeparatorChar
+            ]);
+            var childName = separatorIndex >= 0 ? relative[..separatorIndex] : relative;
+            if (string.IsNullOrWhiteSpace(childName))
+            {
+                return false;
+            }
+
+            folderPath = Path.Combine(currentPath, childName);
+            var entry = FindExistingEntry(folderPath);
+            return entry is { IsDirectory: true };
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private bool ShouldMeasureFolder(string path, int loadGeneration, CancellationToken token)
+    {
+        if (!IsLoadCurrent(loadGeneration, token))
+        {
+            return false;
+        }
+
+        var entry = Items.FirstOrDefault(item =>
+            item.IsDirectory &&
+            !item.IsRecycleBinItem &&
+            string.Equals(item.FullPath, path, StringComparison.OrdinalIgnoreCase));
+        if (entry is null || entry.Size is not null)
+        {
+            return false;
+        }
+
+        if (_folderSizeCacheService.TryGet(path, out var cachedSize))
+        {
+            entry.Size = cachedSize;
+            return false;
+        }
+
+        return true;
     }
 }
