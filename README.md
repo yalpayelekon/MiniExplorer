@@ -17,7 +17,7 @@ code-signed, Windows SmartScreen may display a warning when it is first run.
 
 ### File browsing
 
-![MiniExplorer file browser](MiniExplorer/Assets/screenshot-file-list.png)
+![MiniExplorer file browser showing calculated folder sizes in the Size column](MiniExplorer/Assets/screenshot-file-list.png)
 
 ### Picture gallery
 
@@ -44,7 +44,8 @@ code-signed, Windows SmartScreen may display a warning when it is first run.
 - Choose replace, keep both (`file (1).ext`), or skip when a paste or drop name already exists
 - Rename the selected item from the toolbar
 - Copy item names or full paths from the context menu
-- Calculate the total size of folders from the context menu
+- See total folder sizes in the Size column as visible rows load, or calculate them from the context menu
+- Paste text into the address or filter box with `Ctrl+V`, and use `F5`, `Ctrl+T`, and `Ctrl+W` while editing
 - Compress files and folders to ZIP archives and extract ZIP/RAR files
 - Move selected items into folders with in-app drag and drop
 - Drag files and folders to Explorer, the desktop, and other Windows apps (multi-selection supported)
