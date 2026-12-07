@@ -183,6 +183,8 @@
   <data name="Status_ItemsCut" xml:space="preserve"><value>{0} öğe kesildi.</value></data>
   <data name="Status_ItemsCopied" xml:space="preserve"><value>{0} öğe kopyalandı.</value></data>
   <data name="Status_PasteInvalidFolder" xml:space="preserve"><value>Yapıştırma için geçerli bir klasör seçin.</value></data>
+  <data name="Status_MovingItems" xml:space="preserve"><value>Öğeler taşınıyor…</value></data>
+  <data name="Status_CopyingItems" xml:space="preserve"><value>Öğeler kopyalanıyor…</value></data>
   <data name="Status_MoveComplete" xml:space="preserve"><value>Taşıma tamamlandı.</value></data>
   <data name="Status_PasteComplete" xml:space="preserve"><value>Yapıştırma tamamlandı.</value></data>
   <data name="Status_ItemsDeleted" xml:space="preserve"><value>{0} öğe geri dönüşüm kutusuna gönderildi.</value></data>
@@ -225,6 +227,7 @@
   <data name="Error_InvalidCharacters" xml:space="preserve"><value>Ad geçersiz karakter içeriyor.</value></data>
   <data name="Error_ItemAlreadyExists" xml:space="preserve"><value>Bu ada sahip bir öğe zaten var.</value></data>
   <data name="Error_CannotCopyIntoSelf" xml:space="preserve"><value>Klasör kendi içine veya alt klasörüne kopyalanamaz.</value></data>
+  <data name="Error_CannotReplaceSourceParent" xml:space="preserve"><value>Kaynak klasörü içeren bir hedefin üzerine yazılamaz.</value></data>
   <data name="Error_FolderNotFound" xml:space="preserve"><value>Klasör bulunamadı.</value></data>
   <data name="Error_TerminalNotFound" xml:space="preserve"><value>Terminal uygulaması bulunamadı.</value></data>
   <data name="Error_LocationNotFound" xml:space="preserve"><value>Konum bulunamadı.</value></data>

@@ -15,6 +15,8 @@ namespace MiniExplorer.Services;
 
 public sealed class FileSystemService
 {
+    private const int NotSameDeviceHResult = unchecked((int)0x80070011);
+
     private readonly DirectoryCacheService? _directoryCache;
 
     public FileSystemService(DirectoryCacheService? directoryCache = null)
@@ -301,23 +303,23 @@ public sealed class FileSystemService
     {
         foreach (var sourcePath in sourcePaths)
         {
-            var name = Path.GetFileName(sourcePath)
-                ?? throw new InvalidOperationException(LocalizationService.Get("Error_InvalidPath"));
-            var normalizedSourcePath = Path.GetFullPath(sourcePath);
-            var directDestinationPath = Path.GetFullPath(Path.Combine(destinationDirectory, name));
+            var normalizedSourcePath = FilePathHelper.NormalizeDirectoryPath(sourcePath);
+            var name = Path.GetFileName(normalizedSourcePath);
+            if (name.Length == 0)
+            {
+                throw new InvalidOperationException(LocalizationService.Get("Error_InvalidPath"));
+            }
 
-            if (move && string.Equals(normalizedSourcePath, directDestinationPath, StringComparison.OrdinalIgnoreCase))
+            var destinationPath = Path.GetFullPath(Path.Combine(destinationDirectory, name));
+            if (move && string.Equals(normalizedSourcePath, destinationPath, StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }
 
-            var destinationPath = Path.Combine(destinationDirectory, name);
             var conflict = File.Exists(destinationPath) || Directory.Exists(destinationPath);
-
             if (conflict)
             {
                 var action = onConflict?.Invoke(name) ?? FileConflictAction.Rename;
-
                 if (action == FileConflictAction.Skip)
                 {
                     continue;
@@ -325,30 +327,26 @@ public sealed class FileSystemService
 
                 if (action == FileConflictAction.Rename)
                 {
-                    destinationPath = GetUniqueDestinationPath(destinationDirectory, name);
+                    destinationPath = Path.GetFullPath(GetUniqueDestinationPath(destinationDirectory, name));
+                    conflict = false;
                 }
             }
 
-            var normalizedDestinationPath = Path.GetFullPath(destinationPath);
-
-            if (Directory.Exists(sourcePath))
+            if (Directory.Exists(normalizedSourcePath))
             {
-                if (IsInsideDirectory(normalizedDestinationPath, normalizedSourcePath))
+                var replace = conflict && Directory.Exists(destinationPath);
+                if (FilePathHelper.IsInsideDirectory(destinationPath, normalizedSourcePath))
                 {
-                    throw new InvalidOperationException(LocalizationService.Get("Error_CannotMoveIntoSelf"));
+                    throw new InvalidOperationException(LocalizationService.Get(
+                        move ? "Error_CannotMoveIntoSelf" : "Error_CannotCopyIntoSelf"));
                 }
 
-                if (conflict && Directory.Exists(destinationPath))
+                if (replace && FilePathHelper.IsInsideDirectory(normalizedSourcePath, destinationPath))
                 {
-                    Directory.Delete(destinationPath, recursive: true);
+                    throw new InvalidOperationException(LocalizationService.Get("Error_CannotReplaceSourceParent"));
                 }
 
-                CopyDirectory(sourcePath, destinationPath);
-                if (move)
-                {
-                    Directory.Delete(sourcePath, recursive: true);
-                }
-
+                TransferDirectory(normalizedSourcePath, destinationPath, move, replace);
                 continue;
             }
 
@@ -358,11 +356,12 @@ public sealed class FileSystemService
                 {
                     File.Delete(destinationPath);
                 }
-                File.Move(sourcePath, destinationPath);
+
+                File.Move(normalizedSourcePath, destinationPath);
             }
             else
             {
-                File.Copy(sourcePath, destinationPath, overwrite: conflict);
+                File.Copy(normalizedSourcePath, destinationPath, overwrite: conflict);
             }
         }
     }
@@ -762,20 +761,67 @@ public sealed class FileSystemService
         }
     }
 
-    private static bool IsInsideDirectory(string candidatePath, string directoryPath) =>
-        FilePathHelper.IsInsideDirectory(candidatePath, directoryPath);
+    private static void TransferDirectory(string source, string destination, bool move, bool replace)
+    {
+        if (move && string.Equals(Path.GetPathRoot(source), Path.GetPathRoot(destination), StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                InstallDirectory(source, destination, replace);
+                return;
+            }
+            catch (IOException ex) when (ex.HResult == NotSameDeviceHResult)
+            {
+                // A volume can also be mounted inside another drive's directory tree.
+            }
+        }
+
+        var temporaryPath = GetTemporaryTransferPath(destination);
+        try
+        {
+            CopyDirectory(source, temporaryPath);
+            InstallDirectory(temporaryPath, destination, replace);
+        }
+        catch
+        {
+            TryDeleteDirectory(temporaryPath);
+            throw;
+        }
+
+        if (move)
+        {
+            DeleteDirectoryWithReadOnlyFiles(source);
+        }
+    }
+
+    private static void InstallDirectory(string preparedDirectory, string destination, bool replace)
+    {
+        if (!replace)
+        {
+            Directory.Move(preparedDirectory, destination);
+            return;
+        }
+
+        var previousDestination = GetTemporaryTransferPath(destination);
+        Directory.Move(destination, previousDestination);
+        try
+        {
+            Directory.Move(preparedDirectory, destination);
+        }
+        catch
+        {
+            Directory.Move(previousDestination, destination);
+            throw;
+        }
+
+        DeleteDirectoryWithReadOnlyFiles(previousDestination);
+    }
+
+    private static string GetTemporaryTransferPath(string destination) =>
+        Path.Combine(Path.GetDirectoryName(destination)!, $".MiniExplorer-{Guid.NewGuid():N}");
 
     private static void CopyDirectory(string sourceDir, string destinationDir)
     {
-        var normalizedSource = Path.GetFullPath(sourceDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
-        var normalizedDestination = Path.GetFullPath(destinationDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
-
-        if (string.Equals(normalizedSource, normalizedDestination, StringComparison.OrdinalIgnoreCase) ||
-            IsInsideDirectory(normalizedDestination, normalizedSource))
-        {
-            throw new InvalidOperationException(LocalizationService.Get("Error_CannotCopyIntoSelf"));
-        }
-
         Directory.CreateDirectory(destinationDir);
 
         foreach (var file in Directory.GetFiles(sourceDir))
@@ -789,6 +835,46 @@ public sealed class FileSystemService
             var target = Path.Combine(destinationDir, Path.GetFileName(directory));
             CopyDirectory(directory, target);
         }
+    }
+
+    private static void DeleteDirectoryWithReadOnlyFiles(string path)
+    {
+        try
+        {
+            Directory.Delete(path, recursive: true);
+            return;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            var directory = new DirectoryInfo(path);
+            if ((directory.Attributes & FileAttributes.ReparsePoint) != 0)
+            {
+                throw;
+            }
+
+            var clearedReadOnly = false;
+            var options = new EnumerationOptions
+            {
+                RecurseSubdirectories = true,
+                AttributesToSkip = FileAttributes.ReparsePoint,
+                IgnoreInaccessible = false
+            };
+            foreach (var file in directory.EnumerateFiles("*", options))
+            {
+                if (file.IsReadOnly)
+                {
+                    file.IsReadOnly = false;
+                    clearedReadOnly = true;
+                }
+            }
+
+            if (!clearedReadOnly)
+            {
+                throw;
+            }
+        }
+
+        Directory.Delete(path, recursive: true);
     }
 
     private static void AddDirectoryToArchive(
@@ -851,12 +937,12 @@ public sealed class FileSystemService
         {
             if (Directory.Exists(path))
             {
-                Directory.Delete(path, recursive: true);
+                DeleteDirectoryWithReadOnlyFiles(path);
             }
         }
         catch
         {
-            // Preserve the original extraction error.
+            // Preserve the original operation error.
         }
     }
 }

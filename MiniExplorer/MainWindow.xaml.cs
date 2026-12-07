@@ -126,6 +126,7 @@ public partial class MainWindow : Window
                     return item?.Content as FileSystemEntry;
                 },
                 () => GetAllSelectedEntries().Select(entry => entry.FullPath).ToList(),
+                () => !ViewModel.IsFileTransferInProgress,
                 (paths, destination) => ViewModel.MoveDroppedItemsAsync(paths, destination));
         }
 
@@ -308,6 +309,12 @@ public partial class MainWindow : Window
 
     private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
+        if (ViewModel.IsFileTransferInProgress)
+        {
+            e.Cancel = true;
+            return;
+        }
+
         ViewModel.SaveSession();
         ViewModel.Shutdown();
     }

@@ -11,7 +11,7 @@ public static class FilePathHelper
         Path.GetExtension(path).Equals(".json", StringComparison.OrdinalIgnoreCase);
 
     public static string NormalizeDirectoryPath(string path) =>
-        Path.GetFullPath(path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+        Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
 
     public static bool IsDirectChildPath(string parentDirectory, string candidatePath)
     {
@@ -33,8 +33,8 @@ public static class FilePathHelper
         }
 
         var relative = Path.GetRelativePath(directory, candidate);
-        return relative != "." &&
-               !relative.StartsWith("..", StringComparison.Ordinal) &&
+        return relative != ".." &&
+               !relative.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal) &&
                !Path.IsPathRooted(relative);
     }
 }

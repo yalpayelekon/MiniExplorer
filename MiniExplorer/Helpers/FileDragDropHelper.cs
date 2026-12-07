@@ -30,6 +30,7 @@ public static class FileDragDropHelper
         ListView listView,
         Func<ListView, Point, FileSystemEntry?> getEntryUnderMouse,
         Func<IReadOnlyList<string>> getSelectedPaths,
+        Func<bool> canMoveItems,
         Func<IReadOnlyList<string>, string, Task> moveItemsToFolder)
     {
         var state = new DragState();
@@ -99,7 +100,8 @@ public static class FileDragDropHelper
         {
             var target = getEntryUnderMouse(listView, e.GetPosition(listView));
             var paths = GetInternalDragPaths(e.Data);
-            e.Effects = target is { IsDirectory: true, IsRecycleBinItem: false } &&
+            e.Effects = canMoveItems() &&
+                        target is { IsDirectory: true, IsRecycleBinItem: false } &&
                         paths is not null &&
                         CanMoveToFolder(paths, target.FullPath)
                 ? DragDropEffects.Move
@@ -113,7 +115,8 @@ public static class FileDragDropHelper
             var paths = GetInternalDragPaths(e.Data);
             e.Handled = true;
 
-            if (target is not { IsDirectory: true, IsRecycleBinItem: false } ||
+            if (!canMoveItems() ||
+                target is not { IsDirectory: true, IsRecycleBinItem: false } ||
                 paths is null ||
                 !CanMoveToFolder(paths, target.FullPath))
             {

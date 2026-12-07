@@ -183,6 +183,8 @@
   <data name="Status_ItemsCut" xml:space="preserve"><value>{0} items cut.</value></data>
   <data name="Status_ItemsCopied" xml:space="preserve"><value>{0} items copied.</value></data>
   <data name="Status_PasteInvalidFolder" xml:space="preserve"><value>Select a valid folder to paste into.</value></data>
+  <data name="Status_MovingItems" xml:space="preserve"><value>Moving items…</value></data>
+  <data name="Status_CopyingItems" xml:space="preserve"><value>Copying items…</value></data>
   <data name="Status_MoveComplete" xml:space="preserve"><value>Move completed.</value></data>
   <data name="Status_PasteComplete" xml:space="preserve"><value>Paste completed.</value></data>
   <data name="Status_ItemsDeleted" xml:space="preserve"><value>{0} items sent to the Recycle Bin.</value></data>
@@ -225,6 +227,7 @@
   <data name="Error_InvalidCharacters" xml:space="preserve"><value>Name contains invalid characters.</value></data>
   <data name="Error_ItemAlreadyExists" xml:space="preserve"><value>An item with this name already exists.</value></data>
   <data name="Error_CannotCopyIntoSelf" xml:space="preserve"><value>Folder cannot be copied into itself or its subfolder.</value></data>
+  <data name="Error_CannotReplaceSourceParent" xml:space="preserve"><value>A folder that contains the source cannot be replaced.</value></data>
   <data name="Error_FolderNotFound" xml:space="preserve"><value>Folder not found.</value></data>
   <data name="Error_TerminalNotFound" xml:space="preserve"><value>Terminal application not found.</value></data>
   <data name="Error_LocationNotFound" xml:space="preserve"><value>Location not found.</value></data>

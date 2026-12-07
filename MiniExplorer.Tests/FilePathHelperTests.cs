@@ -17,6 +17,8 @@ public class FilePathHelperTests
     [Theory]
     [InlineData(@"C:\folder\child.txt", @"C:\folder", true)]
     [InlineData(@"C:\folder\sub\child.txt", @"C:\folder", true)]
+    [InlineData(@"C:\folder\..cache\child.txt", @"C:\folder", true)]
+    [InlineData(@"C:\folder", @"C:\", true)]
     [InlineData(@"C:\folder", @"C:\folder", true)]
     [InlineData(@"C:\foobar", @"C:\foo", false)]
     [InlineData(@"C:\other\file.txt", @"C:\folder", false)]

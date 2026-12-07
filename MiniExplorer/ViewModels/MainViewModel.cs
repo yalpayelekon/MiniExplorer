@@ -59,7 +59,15 @@ public partial class MainViewModel : ObservableObject
     private TabViewModel? _activeTab;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DisplayedStatus))]
     private string _globalStatus = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DisplayedStatus))]
+    private string? _fileTransferStatus;
+
+    public bool IsFileTransferInProgress => FileTransferStatus is not null;
+    public string DisplayedStatus => FileTransferStatus ?? GlobalStatus;
 
     [ObservableProperty]
     private LanguagePreset _language = LanguagePreset.Turkish;
@@ -1024,7 +1032,7 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private async Task PasteAsync(string? destinationDirectory = null)
     {
-        if (ActiveTab is null)
+        if (ActiveTab is null || IsFileTransferInProgress)
         {
             return;
         }
@@ -1038,31 +1046,18 @@ public partial class MainViewModel : ObservableObject
         var destination = destinationDirectory
             ?? (PathConstants.IsVirtualPath(ActiveTab.CurrentPath) ? null : ActiveTab.CurrentPath);
 
-        if (destination is null || !Directory.Exists(destination))
+        if (destination is null)
         {
             GlobalStatus = LocalizationService.Get("Status_PasteInvalidFolder");
             return;
         }
 
-        try
+        var paths = _clipboardService.Paths;
+        var move = _clipboardService.Operation == ClipboardOperation.Cut;
+        if (await TransferItemsAsync(paths, destination, move) &&
+            move && ReferenceEquals(paths, _clipboardService.Paths))
         {
-            var move = _clipboardService.Operation == ClipboardOperation.Cut;
-            _pendingConflictAction = null;
-            _fileSystemService.CopyItems(
-                _clipboardService.Paths, destination, move, ResolveFileConflict);
-            if (move)
-            {
-                _clipboardService.Clear();
-            }
-
-            await ActiveTab.RefreshAsync();
-            GlobalStatus = move
-                ? LocalizationService.Get("Status_MoveComplete")
-                : LocalizationService.Get("Status_PasteComplete");
-        }
-        catch (Exception ex)
-        {
-            GlobalStatus = ex.Message;
+            _clipboardService.Clear();
         }
     }
 
@@ -1073,21 +1068,75 @@ public partial class MainViewModel : ObservableObject
         if (ActiveTab is null ||
             IsInRecycleBin ||
             sourcePaths.Count == 0 ||
-            !Directory.Exists(destinationDirectory))
+            IsFileTransferInProgress)
         {
             return;
         }
 
+        await TransferItemsAsync(sourcePaths, destinationDirectory, move: true);
+    }
+
+    private async Task<bool> TransferItemsAsync(
+        IReadOnlyList<string> sourcePaths,
+        string destinationDirectory,
+        bool move)
+    {
+        var dispatcher = Application.Current.Dispatcher;
+        _pendingConflictAction = null;
+        FileTransferStatus = LocalizationService.Get(move ? "Status_MovingItems" : "Status_CopyingItems");
         try
         {
-            _pendingConflictAction = null;
-            _fileSystemService.CopyItems(sourcePaths, destinationDirectory, move: true, ResolveFileConflict);
-            await ActiveTab.RefreshAsync();
-            GlobalStatus = LocalizationService.Get("Status_MoveComplete");
+            var affectedDirectories = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { destinationDirectory };
+            if (move)
+            {
+                affectedDirectories.UnionWith(sourcePaths.Select(Path.GetDirectoryName).OfType<string>());
+            }
+
+            var transferred = await Task.Run(() =>
+            {
+                if (!Directory.Exists(destinationDirectory))
+                {
+                    return false;
+                }
+
+                try
+                {
+                    _fileSystemService.CopyItems(sourcePaths, destinationDirectory, move,
+                        name => dispatcher.Invoke(() => ResolveFileConflict(name)));
+                    return true;
+                }
+                finally
+                {
+                    foreach (var directory in affectedDirectories)
+                    {
+                        _directoryCacheService.InvalidateDirectory(directory);
+                        _folderSizeCacheService.InvalidateDirectory(directory);
+                    }
+                }
+            });
+
+            if (!transferred)
+            {
+                GlobalStatus = LocalizationService.Get("Status_PasteInvalidFolder");
+                return false;
+            }
+
+            if (ActiveTab is { } tab && affectedDirectories.Contains(tab.CurrentPath))
+            {
+                await tab.RefreshAsync();
+            }
+
+            GlobalStatus = LocalizationService.Get(move ? "Status_MoveComplete" : "Status_PasteComplete");
+            return true;
         }
         catch (Exception ex)
         {
             GlobalStatus = ex.Message;
+            return false;
+        }
+        finally
+        {
+            FileTransferStatus = null;
         }
     }
 

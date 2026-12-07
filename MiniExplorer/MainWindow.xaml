@@ -611,7 +611,7 @@
                 BorderBrush="{DynamicResource Brush.Border}"
                 BorderThickness="0,1,0,0"
                 Padding="12,4">
-            <TextBlock Text="{Binding GlobalStatus}"
+            <TextBlock Text="{Binding DisplayedStatus}"
                        Foreground="{DynamicResource Brush.Foreground}"/>
         </Border>
     </Grid>
