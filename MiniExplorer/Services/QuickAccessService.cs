@@ -1,10 +1,12 @@
 using System.IO;
 using System.Text.Json;
+using MiniExplorer.Helpers;
 
 namespace MiniExplorer.Services;
 
 public sealed class QuickAccessService
 {
+    private static readonly JsonSerializerOptions SerializerOptions = new() { WriteIndented = true };
     private readonly string _storagePath;
     private readonly List<string> _pinnedPaths = [];
 
@@ -51,15 +53,9 @@ public sealed class QuickAccessService
 
     private void Load()
     {
-        if (!File.Exists(_storagePath))
-        {
-            return;
-        }
-
         try
         {
-            var json = File.ReadAllText(_storagePath);
-            var items = JsonSerializer.Deserialize<List<string>>(json) ?? [];
+            var items = JsonFileHelper.Read<List<string>>(_storagePath) ?? [];
             _pinnedPaths.Clear();
             _pinnedPaths.AddRange(items.Where(Directory.Exists));
         }
@@ -69,9 +65,6 @@ public sealed class QuickAccessService
         }
     }
 
-    private void Save()
-    {
-        var json = JsonSerializer.Serialize(_pinnedPaths, new JsonSerializerOptions { WriteIndented = true });
-        File.WriteAllText(_storagePath, json);
-    }
+    private void Save() =>
+        JsonFileHelper.Write(_storagePath, _pinnedPaths, SerializerOptions);
 }
