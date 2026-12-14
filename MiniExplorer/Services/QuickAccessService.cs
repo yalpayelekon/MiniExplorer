@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 
@@ -63,8 +64,9 @@ public sealed class QuickAccessService
             _pinnedPaths.Clear();
             _pinnedPaths.AddRange(items.Where(Directory.Exists));
         }
-        catch
+        catch (Exception ex) when (ex is JsonException or IOException)
         {
+            Debug.WriteLine($"[QuickAccess] Failed to load pinned paths: {ex.Message}");
             _pinnedPaths.Clear();
         }
     }

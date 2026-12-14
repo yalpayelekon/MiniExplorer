@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
 
@@ -58,9 +60,9 @@ public sealed class ClipboardService
             Paths = files.Cast<string>().ToList();
             Operation = ReadClipboardOperation();
         }
-        catch
+        catch (ExternalException ex)
         {
-            // Clipboard can be locked by another process.
+            Debug.WriteLine($"[Clipboard] Failed to sync from system clipboard: {ex.Message}");
         }
     }
 
@@ -94,9 +96,9 @@ public sealed class ClipboardService
                 }
             }
         }
-        catch
+        catch (ExternalException ex)
         {
-            // Fall back to copy when the drop effect cannot be read.
+            Debug.WriteLine($"[Clipboard] Failed to read drop effect, falling back to copy: {ex.Message}");
         }
 
         return ClipboardOperation.Copy;

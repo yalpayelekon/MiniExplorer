@@ -35,7 +35,11 @@ public sealed class DirectoryCacheService
 
             return true;
         }
-        catch
+        catch (ArgumentException)
+        {
+            return false;
+        }
+        catch (IOException)
         {
             return false;
         }

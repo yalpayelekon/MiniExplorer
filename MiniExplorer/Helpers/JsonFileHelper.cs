@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 
@@ -22,8 +23,14 @@ internal static class JsonFileHelper
                 var json = File.ReadAllText(path);
                 return JsonSerializer.Deserialize<T>(json);
             }
-            catch
+            catch (JsonException ex)
             {
+                Debug.WriteLine($"[JsonFileHelper] Failed to deserialize {path}: {ex.Message}");
+                return null;
+            }
+            catch (IOException ex)
+            {
+                Debug.WriteLine($"[JsonFileHelper] Failed to read {path}: {ex.Message}");
                 return null;
             }
         }
@@ -72,7 +79,11 @@ internal static class JsonFileHelper
                 File.Delete(path);
             }
         }
-        catch
+        catch (IOException)
+        {
+            // Best-effort cleanup of the backup file.
+        }
+        catch (UnauthorizedAccessException)
         {
             // Best-effort cleanup of the backup file.
         }

@@ -83,7 +83,11 @@ public sealed class FileSystemService
                 {
                     modified = dir.LastWriteTime;
                 }
-                catch
+                catch (IOException)
+                {
+                    // Ignore inaccessible metadata.
+                }
+                catch (UnauthorizedAccessException)
                 {
                     // Ignore inaccessible metadata.
                 }
@@ -107,7 +111,11 @@ public sealed class FileSystemService
                     size = file.Length;
                     modified = file.LastWriteTime;
                 }
-                catch
+                catch (IOException)
+                {
+                    // Ignore inaccessible metadata.
+                }
+                catch (UnauthorizedAccessException)
                 {
                     // Ignore inaccessible metadata.
                 }
@@ -163,7 +171,11 @@ public sealed class FileSystemService
                 {
                     modified = dir.LastWriteTime;
                 }
-                catch
+                catch (IOException)
+                {
+                    // Ignore inaccessible metadata.
+                }
+                catch (UnauthorizedAccessException)
                 {
                     // Ignore inaccessible metadata.
                 }
@@ -187,7 +199,11 @@ public sealed class FileSystemService
                     size = file.Length;
                     modified = file.LastWriteTime;
                 }
-                catch
+                catch (IOException)
+                {
+                    // Ignore inaccessible metadata.
+                }
+                catch (UnauthorizedAccessException)
                 {
                     // Ignore inaccessible metadata.
                 }
@@ -203,7 +219,11 @@ public sealed class FileSystemService
                 };
             }
         }
-        catch
+        catch (IOException)
+        {
+            // Ignore inaccessible paths.
+        }
+        catch (UnauthorizedAccessException)
         {
             // Ignore inaccessible paths.
         }
