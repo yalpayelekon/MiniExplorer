@@ -143,7 +143,11 @@ public static class MarqueeSelectionHelper
                 return;
             }
 
-            FrameworkElement viewport = FindVisualChild<ScrollContentPresenter>(scrollViewer)
+            // GridView's scroll viewer also contains a scroll presenter for its
+            // column headers. The template part is the actual items viewport.
+            scrollViewer.ApplyTemplate();
+            FrameworkElement viewport =
+                scrollViewer.Template?.FindName("PART_ScrollContentPresenter", scrollViewer) as ScrollContentPresenter
                 ?? (FrameworkElement)scrollViewer;
 
             var posInViewport = e.GetPosition(viewport);
