@@ -598,6 +598,19 @@
                     </ListView>
                 </DockPanel>
 
+                <Canvas x:Name="SelectionBoxCanvas"
+                        IsHitTestVisible="False"
+                        ClipToBounds="True">
+                    <Border x:Name="SelectionBox"
+                            Visibility="Collapsed"
+                            BorderBrush="{DynamicResource Brush.Accent}"
+                            BorderThickness="1"
+                            SnapsToDevicePixels="True">
+                        <Rectangle Fill="{DynamicResource Brush.Accent}"
+                                   Opacity="0.18"/>
+                    </Border>
+                </Canvas>
+
                 <TextBlock Text="{Binding Source={x:Static loc:LocalizationNotifier.Instance}, Path=Revision, Converter={StaticResource Loc}, ConverterParameter=Common_Loading}"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"

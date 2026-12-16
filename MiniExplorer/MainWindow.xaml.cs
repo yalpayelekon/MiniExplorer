@@ -53,6 +53,7 @@ public partial class MainWindow : Window
             InitializeViewModeComboBoxes();
         };
         SetupFileListDragDrop();
+        SetupFileListMarqueeSelection();
         Loaded += (_, _) => DpiHelper.RefreshScaleIfOnUiThread();
         Activated += (_, _) => ViewModel.SyncClipboardFromSystem();
     }
@@ -132,6 +133,63 @@ public partial class MainWindow : Window
 
         Attach(FileList);
         Attach(IconFileList);
+    }
+
+    private void SetupFileListMarqueeSelection()
+    {
+        void Attach(ListView listView)
+        {
+            MarqueeSelectionHelper.Attach(
+                listView,
+                SelectionBoxCanvas,
+                SelectionBox,
+                IsInteractiveChrome,
+                GetListViewItemUnderMouse,
+                ApplyMarqueeSelection);
+        }
+
+        Attach(FileList);
+        Attach(IconFileList);
+    }
+
+    private void ApplyMarqueeSelection(ListView listView, IReadOnlyCollection<object> targetItems)
+    {
+        var targetSet = targetItems as HashSet<object> ?? [.. targetItems];
+        var currentSelected = listView.SelectedItems.Cast<object>().ToList();
+
+        if (currentSelected.Count == targetSet.Count &&
+            currentSelected.All(targetSet.Contains))
+        {
+            return;
+        }
+
+        _syncingSelection = true;
+        try
+        {
+            var currentSet = currentSelected.ToHashSet();
+
+            foreach (var item in currentSelected)
+            {
+                if (!targetSet.Contains(item))
+                {
+                    listView.SelectedItems.Remove(item);
+                }
+            }
+
+            foreach (var item in targetSet)
+            {
+                if (!currentSet.Contains(item))
+                {
+                    listView.SelectedItems.Add(item);
+                }
+            }
+        }
+        finally
+        {
+            _syncingSelection = false;
+        }
+
+        ViewModel.OnSelectionChanged(GetAllSelectedEntries().ToList());
     }
 
     private ListView GetActiveFileList() =>
