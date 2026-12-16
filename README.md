@@ -48,6 +48,7 @@ code-signed, Windows SmartScreen may display a warning when it is first run.
 - Paste text into the address or filter box with `Ctrl+V`, and use `F5`, `Ctrl+T`, and `Ctrl+W` while editing
 - Compress files and folders to ZIP archives and extract ZIP/RAR files
 - Move selected items into folders with in-app drag and drop
+- Drag a selection box on empty space to multi-select items in List and Icons views (with `Ctrl` toggle, `Shift` union, and `Esc` cancel)
 - Drag files and folders to Explorer, the desktop, and other Windows apps (multi-selection supported)
 - Open files with their associated applications
 - Open folders in Windows Explorer or Visual Studio Code
