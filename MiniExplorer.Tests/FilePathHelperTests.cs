@@ -39,4 +39,19 @@ public class FilePathHelperTests
     {
         Assert.Equal(expected, FilePathHelper.IsJsonFile(path));
     }
+
+    [Theory]
+    [InlineData(@"C:\folder\file.txt", true)]
+    [InlineData(@"C:\folder\child", true)]
+    [InlineData(@"C:\folder\child\", true)]
+    [InlineData(@"\\server\share\folder", true)]
+    [InlineData(@"C:\", false)]
+    [InlineData(@"C:", false)]
+    [InlineData(@"\\server\share", false)]
+    [InlineData(@"\\server\share\", false)]
+    [InlineData("", false)]
+    public void HasParentDirectory_RejectsDriveAndShareRoots(string path, bool expected)
+    {
+        Assert.Equal(expected, FilePathHelper.HasParentDirectory(path));
+    }
 }

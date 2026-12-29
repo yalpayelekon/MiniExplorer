@@ -115,6 +115,58 @@ public sealed class ShellService
         });
     }
 
+    public string CreateShortcut(string targetPath)
+    {
+        if (!File.Exists(targetPath) && !Directory.Exists(targetPath))
+            throw new FileNotFoundException(LocalizationService.Get("Error_LocationNotFound"), targetPath);
+
+        var directory = Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(targetPath));
+        if (!FilePathHelper.HasParentDirectory(targetPath) || string.IsNullOrEmpty(directory))
+            throw new InvalidOperationException(LocalizationService.Get("Error_InvalidDestination"));
+
+        var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(targetPath));
+        var baseName = LocalizationService.Get("Shortcut_Name", name);
+        string shortcutPath;
+        for (var number = 1; ; number++)
+        {
+            var suffix = number == 1 ? "" : $" ({number})";
+            shortcutPath = Path.Combine(directory, $"{baseName}{suffix}.lnk");
+            try
+            {
+                using var reservation = new FileStream(shortcutPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                break;
+            }
+            catch (Exception ex) when (
+                ex is IOException or UnauthorizedAccessException &&
+                (File.Exists(shortcutPath) || Directory.Exists(shortcutPath)))
+            {
+            }
+        }
+
+        object? shell = null;
+        object? shortcut = null;
+        try
+        {
+            var shellType = Type.GetTypeFromProgID("WScript.Shell", throwOnError: true)!;
+            shell = Activator.CreateInstance(shellType)!;
+            shortcut = ((dynamic)shell).CreateShortcut(shortcutPath);
+            ((dynamic)shortcut).TargetPath = targetPath;
+            ((dynamic)shortcut).WorkingDirectory = directory;
+            ((dynamic)shortcut).Save();
+            return shortcutPath;
+        }
+        catch
+        {
+            File.Delete(shortcutPath);
+            throw;
+        }
+        finally
+        {
+            ReleaseComObject(shortcut);
+            ReleaseComObject(shell);
+        }
+    }
+
     public void OpenInTerminal(string directoryPath)
     {
         if (!Directory.Exists(directoryPath))

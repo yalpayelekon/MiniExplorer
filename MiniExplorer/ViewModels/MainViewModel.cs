@@ -1368,6 +1368,40 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private async Task CreateShortcutAsync(FileSystemEntry? entry)
+    {
+        var selected = entry is not null ? [entry] : ActiveTab?.SelectedItems.ToList() ?? [];
+        if (selected.Count == 0 || ActiveTab is not { } tab || IsInRecycleBin || selected.Any(item => item.IsRecycleBinItem))
+            return;
+
+        if (selected.Any(item => !FilePathHelper.HasParentDirectory(item.FullPath)))
+        {
+            GlobalStatus = LocalizationService.Get("Error_InvalidDestination");
+            return;
+        }
+
+        var created = 0;
+        try
+        {
+            foreach (var item in selected)
+            {
+                _shellService.CreateShortcut(item.FullPath);
+                created++;
+            }
+            GlobalStatus = LocalizationService.Get("Status_ShortcutsCreated", created);
+        }
+        catch (Exception ex)
+        {
+            GlobalStatus = ex.Message;
+        }
+        finally
+        {
+            if (created > 0)
+                await tab.RefreshAsync();
+        }
+    }
+
+    [RelayCommand]
     private async Task CompressToZipAsync(FileSystemEntry? entry)
     {
         var selected = entry is not null

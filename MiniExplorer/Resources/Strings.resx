@@ -125,6 +125,9 @@
   <data name="Menu_CopyPath" xml:space="preserve"><value>Yol olarak kopyala</value></data>
   <data name="Menu_CopyPaths" xml:space="preserve"><value>{0} yolu kopyala</value></data>
   <data name="Menu_CopyName" xml:space="preserve"><value>Adı kopyala</value></data>
+  <data name="Menu_CreateShortcut" xml:space="preserve"><value>Kısayol oluştur</value></data>
+  <data name="Shortcut_Name" xml:space="preserve"><value>{0} - Kısayol</value></data>
+  <data name="Status_ShortcutsCreated" xml:space="preserve"><value>{0} kısayol oluşturuldu.</value></data>
   <data name="Menu_CopyNames" xml:space="preserve"><value>{0} adı kopyala</value></data>
   <data name="Menu_CompressToZip" xml:space="preserve"><value>ZIP olarak sıkıştır</value></data>
   <data name="Menu_CompressItemsToZip" xml:space="preserve"><value>{0} öğeyi ZIP olarak sıkıştır</value></data>

@@ -782,6 +782,11 @@ public partial class MainWindow : Window
         menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_PinQuickAccess"), () => ViewModel.PinToQuickAccessCommand.Execute(folder)));
         menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_CopyPath"), () => ViewModel.CopyPathCommand.Execute(folder)));
         menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_CopyName"), () => ViewModel.CopyNameCommand.Execute(folder)));
+        if (!isBackground && FilePathHelper.HasParentDirectory(folder.FullPath))
+        {
+            menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_CreateShortcut"), () => ViewModel.CreateShortcutCommand.Execute(folder)));
+        }
+
         if (!isBackground && Directory.GetParent(folder.FullPath) is not null)
         {
             menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_CompressToZip"), () => ViewModel.CompressToZipCommand.Execute(folder)));
@@ -927,6 +932,11 @@ public partial class MainWindow : Window
             ? LocalizationService.Get("Menu_CopyName")
             : LocalizationService.Get("Menu_CopyNames", selected.Count);
         menu.Items.Add(CreateMenuItem(copyNameLabel, () => ViewModel.CopyNameCommand.Execute(null)));
+
+        if (selected.All(item => FilePathHelper.HasParentDirectory(item.FullPath)))
+        {
+            menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_CreateShortcut"), () => ViewModel.CreateShortcutCommand.Execute(null)));
+        }
 
         var compressLabel = selected.Count == 1
             ? LocalizationService.Get("Menu_CompressToZip")
