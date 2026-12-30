@@ -35,12 +35,24 @@ public sealed class ShellServiceShortcutTests : IDisposable
         try
         {
             Assert.Equal(target, (string)((dynamic)shortcut).TargetPath, ignoreCase: true);
+            Assert.Equal(isDirectory ? "" : _directory, (string)((dynamic)shortcut).WorkingDirectory, ignoreCase: true);
         }
         finally
         {
             Marshal.ReleaseComObject(shortcut);
             Marshal.ReleaseComObject(shell);
         }
+    }
+
+    [Fact]
+    public async Task CreateShortcut_WorksOnThreadPool()
+    {
+        var target = Path.Combine(_directory, "background.txt");
+        File.WriteAllText(target, "content");
+
+        var shortcut = await Task.Run(() => new ShellService().CreateShortcut(target));
+
+        Assert.True(File.Exists(shortcut));
     }
 
     [Fact]

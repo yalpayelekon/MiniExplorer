@@ -151,13 +151,16 @@ public sealed class ShellService
             shell = Activator.CreateInstance(shellType)!;
             shortcut = ((dynamic)shell).CreateShortcut(shortcutPath);
             ((dynamic)shortcut).TargetPath = targetPath;
-            ((dynamic)shortcut).WorkingDirectory = directory;
+            if (!Directory.Exists(targetPath))
+                ((dynamic)shortcut).WorkingDirectory = directory;
             ((dynamic)shortcut).Save();
             return shortcutPath;
         }
         catch
         {
-            File.Delete(shortcutPath);
+            try { File.Delete(shortcutPath); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
             throw;
         }
         finally

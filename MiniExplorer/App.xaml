@@ -295,16 +295,32 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="MenuItem">
+                        <Grid>
                         <Border x:Name="Bd"
                                 Background="{TemplateBinding Background}"
                                 Padding="{TemplateBinding Padding}"
                                 SnapsToDevicePixels="True">
+                            <DockPanel LastChildFill="True">
+                            <TextBlock x:Name="SubmenuArrow" Text="▶" FontSize="9" Margin="16,0,0,0"
+                                       DockPanel.Dock="Right" VerticalAlignment="Center" Visibility="Collapsed"/>
                             <ContentPresenter ContentSource="Header"
                                               HorizontalAlignment="Left"
                                               RecognizesAccessKey="True"
                                               VerticalAlignment="Center"/>
+                            </DockPanel>
                         </Border>
+                        <Popup x:Name="PART_Popup" Placement="Right" AllowsTransparency="True" Focusable="False"
+                               IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
+                            <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}"
+                                    BorderThickness="1" Padding="4,2">
+                                <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                            </Border>
+                        </Popup>
+                        </Grid>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="HasItems" Value="True">
+                                <Setter TargetName="SubmenuArrow" Property="Visibility" Value="Visible"/>
+                            </Trigger>
                             <Trigger Property="IsHighlighted" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.Selection}"/>
                             </Trigger>

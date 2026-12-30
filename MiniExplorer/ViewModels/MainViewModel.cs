@@ -19,6 +19,8 @@ public partial class MainViewModel : ObservableObject
     private readonly FileSystemService _fileSystemService;
     private readonly QuickAccessService _quickAccessService = new();
     private readonly ShellService _shellService = new();
+    private readonly GitService _gitService = new();
+    private bool _gitOperationInProgress;
     private readonly ClipboardService _clipboardService = new();
     private readonly SessionService _sessionService = new();
     private readonly ThumbnailService _thumbnailService = new();
@@ -29,6 +31,82 @@ public partial class MainViewModel : ObservableObject
     private bool _suppressLanguageChange;
 
     public ShellService ShellService => _shellService;
+
+    public async Task RunGitActionAsync(string repository, string action)
+    {
+        if (_gitOperationInProgress) return;
+        var originatingTab = ActiveTab;
+        var originatingPath = originatingTab?.CurrentPath;
+        var actionLabel = LocalizationService.Get(action switch
+        {
+            "pull" => "Git_Pull", "push" => "Git_Push", "commit" => "Git_Commit",
+            "stage" => "Git_StageAll", "gui" => "Git_OpenGui", _ => "Git_Unknown"
+        });
+        var pullStarted = false;
+        try
+        {
+            _gitOperationInProgress = true;
+            string? message = null;
+            if (action == "commit")
+            {
+                var dialog = new RenameDialog("", LocalizationService.Get("Git_CommitTitle"), LocalizationService.Get("Git_CommitPrompt"))
+                { Owner = Application.Current.MainWindow };
+                if (dialog.ShowDialog() != true || string.IsNullOrWhiteSpace(dialog.NewName)) return;
+                message = dialog.NewName.Trim();
+            }
+            if (action == "gui")
+            {
+                await _gitService.OpenGuiAsync(repository);
+                GlobalStatus = LocalizationService.Get("Git_GuiStarted");
+                return;
+            }
+            string[] arguments = action switch
+            {
+                "pull" => ["pull"],
+                "push" => ["push"],
+                "stage" => ["add", "--all", "--", "."],
+                "commit" => ["commit", "-m", message!],
+                _ => throw new ArgumentException("Unknown Git action.")
+            };
+            GlobalStatus = LocalizationService.Get("Git_Running", actionLabel);
+            pullStarted = action == "pull";
+            var result = await _gitService.RunAsync(repository, arguments);
+            if (result.ExitCode != 0)
+            {
+                var details = string.Join(Environment.NewLine, new[] { result.Error, result.Output }.Where(s => !string.IsNullOrWhiteSpace(s)));
+                GlobalStatus = LocalizationService.Get("Git_Failed", actionLabel);
+                MessageBox.Show(Application.Current.MainWindow, details, GlobalStatus, MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            GlobalStatus = LocalizationService.Get("Git_Complete", actionLabel);
+        }
+        catch (Exception ex)
+        {
+            GlobalStatus = LocalizationService.Get("Git_Failed", actionLabel);
+            MessageBox.Show(Application.Current.MainWindow, ex.Message, GlobalStatus, MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            if (pullStarted)
+            {
+                _directoryCacheService.Clear();
+                _folderSizeCacheService.Clear();
+                var status = GlobalStatus;
+                foreach (var tab in Tabs.ToList())
+                {
+                    var path = tab.CurrentPath;
+                    var isRepositoryPath = string.Equals(path, repository, StringComparison.OrdinalIgnoreCase) ||
+                        path.StartsWith(Path.TrimEndingDirectorySeparator(repository) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+                    if (isRepositoryPath || (tab == originatingTab && path == originatingPath))
+                    {
+                        try { await tab.RefreshAsync(); } catch (Exception) { }
+                    }
+                }
+                GlobalStatus = status;
+            }
+            _gitOperationInProgress = false;
+        }
+    }
 
     public void SyncClipboardFromSystem() => _clipboardService.SyncFromSystemClipboard();
 
@@ -1383,11 +1461,15 @@ public partial class MainViewModel : ObservableObject
         var created = 0;
         try
         {
-            foreach (var item in selected)
+            var paths = selected.Select(item => item.FullPath).ToArray();
+            await Task.Run(() =>
             {
-                _shellService.CreateShortcut(item.FullPath);
-                created++;
-            }
+                foreach (var path in paths)
+                {
+                    _shellService.CreateShortcut(path);
+                    created++;
+                }
+            });
             GlobalStatus = LocalizationService.Get("Status_ShortcutsCreated", created);
         }
         catch (Exception ex)

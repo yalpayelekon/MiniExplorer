@@ -126,6 +126,20 @@
   <data name="Menu_CopyPaths" xml:space="preserve"><value>{0} yolu kopyala</value></data>
   <data name="Menu_CopyName" xml:space="preserve"><value>Adı kopyala</value></data>
   <data name="Menu_CreateShortcut" xml:space="preserve"><value>Kısayol oluştur</value></data>
+  <data name="Git_Pull" xml:space="preserve"><value>Pull</value></data>
+  <data name="Git_Push" xml:space="preserve"><value>Push</value></data>
+  <data name="Git_Commit" xml:space="preserve"><value>Commit</value></data>
+  <data name="Git_StageAll" xml:space="preserve"><value>Tüm değişiklikleri stage et</value></data>
+  <data name="Git_OpenGui" xml:space="preserve"><value>Git GUI'yi aç</value></data>
+  <data name="Git_CommitTitle" xml:space="preserve"><value>Git commit</value></data>
+  <data name="Git_CommitPrompt" xml:space="preserve"><value>Commit mesajı:</value></data>
+  <data name="Git_Running" xml:space="preserve"><value>{0} çalışıyor...</value></data>
+  <data name="Git_Complete" xml:space="preserve"><value>{0} tamamlandı.</value></data>
+  <data name="Git_Failed" xml:space="preserve"><value>{0} başarısız.</value></data>
+  <data name="Git_GuiStarted" xml:space="preserve"><value>Git GUI başlatıldı.</value></data>
+  <data name="Git_GuiMissing" xml:space="preserve"><value>Git GUI bulunamadı.</value></data>
+  <data name="Git_Checking" xml:space="preserve"><value>Git deposu kontrol ediliyor...</value></data>
+  <data name="Git_Unknown" xml:space="preserve"><value>Git işlemi</value></data>
   <data name="Shortcut_Name" xml:space="preserve"><value>{0} - Kısayol</value></data>
   <data name="Status_ShortcutsCreated" xml:space="preserve"><value>{0} kısayol oluşturuldu.</value></data>
   <data name="Menu_CopyNames" xml:space="preserve"><value>{0} adı kopyala</value></data>

@@ -23,6 +23,9 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        FileList.ContextMenu = CreateContextMenu();
+        IconFileList.ContextMenu = CreateContextMenu();
+        SidebarList.ContextMenu = CreateContextMenu();
         DataContext = new MainViewModel();
         ViewModel.SelectionRestoreRequested += RestoreSelection;
         ViewModel.ActiveTabScrollCaptureRequested += SaveScrollState;
@@ -793,6 +796,7 @@ public partial class MainWindow : Window
         }
         menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_OpenWithCode"), () => ViewModel.OpenWithCodeCommand.Execute(folder)));
         menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_OpenTerminal"), () => ViewModel.OpenInTerminalCommand.Execute(folder)));
+        AddGitMenu(menu, folder.FullPath);
 
         menu.Items.Add(new Separator());
         if (!isBackground)
@@ -937,6 +941,8 @@ public partial class MainWindow : Window
         {
             menu.Items.Add(CreateMenuItem(LocalizationService.Get("Menu_CreateShortcut"), () => ViewModel.CreateShortcutCommand.Execute(null)));
         }
+        var gitDirectory = single is not null ? Path.GetDirectoryName(single.FullPath) : ViewModel.GetCurrentFolderEntry()?.FullPath;
+        if (gitDirectory is not null) AddGitMenu(menu, gitDirectory);
 
         var compressLabel = selected.Count == 1
             ? LocalizationService.Get("Menu_CompressToZip")
@@ -965,6 +971,35 @@ public partial class MainWindow : Window
         menu.Items.Add(CreateMenuItem(deleteLabel, () => ViewModel.DeleteSelectionCommand.Execute(null)));
 
         return menu;
+    }
+
+    private void AddGitMenu(ContextMenu menu, string directory)
+    {
+        var gitMenu = new MenuItem { Header = LocalizationService.Get("Git_Checking"), IsEnabled = false, Style = (Style)Application.Current.FindResource(typeof(MenuItem)) };
+        menu.Items.Add(gitMenu);
+        _ = PopulateGitMenuAsync(menu, gitMenu, directory);
+    }
+
+    private async Task PopulateGitMenuAsync(ContextMenu menu, MenuItem gitMenu, string directory)
+    {
+        string? repository;
+        try { repository = await Task.Run(() => GitService.FindRepositoryRoot(directory)); }
+        catch (Exception) { repository = null; }
+        if (repository is null)
+        {
+            menu.Items.Remove(gitMenu);
+            return;
+        }
+        gitMenu.Header = "Git";
+        gitMenu.IsEnabled = true;
+        foreach (var (label, action) in new[]
+        {
+            ("Git_Pull", "pull"), ("Git_Push", "push"), ("Git_Commit", "commit"),
+            ("Git_StageAll", "stage"), ("Git_OpenGui", "gui")
+        })
+        {
+            gitMenu.Items.Add(CreateMenuItem(LocalizationService.Get(label), () => _ = ViewModel.RunGitActionAsync(repository, action)));
+        }
     }
 
     private static ContextMenu CreateContextMenu() =>

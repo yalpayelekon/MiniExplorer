@@ -126,6 +126,20 @@
   <data name="Menu_CopyPaths" xml:space="preserve"><value>Copy {0} paths</value></data>
   <data name="Menu_CopyName" xml:space="preserve"><value>Copy name</value></data>
   <data name="Menu_CreateShortcut" xml:space="preserve"><value>Create shortcut</value></data>
+  <data name="Git_Pull" xml:space="preserve"><value>Pull</value></data>
+  <data name="Git_Push" xml:space="preserve"><value>Push</value></data>
+  <data name="Git_Commit" xml:space="preserve"><value>Commit</value></data>
+  <data name="Git_StageAll" xml:space="preserve"><value>Stage all changes</value></data>
+  <data name="Git_OpenGui" xml:space="preserve"><value>Open Git GUI</value></data>
+  <data name="Git_CommitTitle" xml:space="preserve"><value>Git commit</value></data>
+  <data name="Git_CommitPrompt" xml:space="preserve"><value>Commit message:</value></data>
+  <data name="Git_Running" xml:space="preserve"><value>Running {0}...</value></data>
+  <data name="Git_Complete" xml:space="preserve"><value>{0} completed.</value></data>
+  <data name="Git_Failed" xml:space="preserve"><value>{0} failed.</value></data>
+  <data name="Git_GuiStarted" xml:space="preserve"><value>Git GUI started.</value></data>
+  <data name="Git_GuiMissing" xml:space="preserve"><value>Git GUI was not found.</value></data>
+  <data name="Git_Checking" xml:space="preserve"><value>Checking Git repository...</value></data>
+  <data name="Git_Unknown" xml:space="preserve"><value>Git action</value></data>
   <data name="Shortcut_Name" xml:space="preserve"><value>{0} - Shortcut</value></data>
   <data name="Status_ShortcutsCreated" xml:space="preserve"><value>Created {0} shortcut(s).</value></data>
   <data name="Menu_CopyNames" xml:space="preserve"><value>Copy {0} names</value></data>
