@@ -52,6 +52,8 @@ code-signed, Windows SmartScreen may display a warning when it is first run.
 - Drag files and folders to Explorer, the desktop, and other Windows apps (multi-selection supported)
 - Open files with their associated applications
 - Open folders in Windows Explorer or Visual Studio Code
+- Create shortcuts to files and folders from the context menu
+- Stage, commit, pull, and push changes or open Git GUI from a repository context menu
 - Open supported files in Notepad++
 - Customize the interface in Settings: theme, header style, density, icon size, and toolbar buttons
 - Switch between Turkish and English
